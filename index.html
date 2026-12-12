@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yunnan Trip 2026 — แผนจองรถไฟ 12306</title>
+<meta name="description" content="แผนจองตั๋วรถไฟ 12306 ทริปยูนนาน 25–31 ธ.ค. 2026">
+<link rel="stylesheet" href="yunnan.css">
+</head>
+<body>
+<header class="hero">
+  <p class="eyebrow">ทริปยูนนาน · 25–31 ธ.ค. 2026</p>
+  <h1>แผนจองรถไฟ 12306 วันจริง</h1>
+  <p class="pax">ผู้โดยสาร: THANABAT SUWAROT · SEEDA RATCHANEEKORN</p>
+  <div class="next" id="next" aria-live="polite"></div>
+</header>
+
+<main>
+  <section>
+    <h2>4 ขา · เวลาเปิดจอง</h2>
+    <p class="note">เวลาเปิดจองเป็นเวลาไทย (จีน = ไทย + 1 ชม.) ส่วนเวลาออก/ถึงของรถเป็นเวลาจีนท้องถิ่น ควรตรวจตารางซ้ำก่อนจอง</p>
+    <div class="legs" id="legs"></div>
+  </section>
+
+  <section>
+    <h2>Checklist ก่อนวันจอง</h2>
+    <ul class="check">
+      <li><b>ล็อกอิน 12306 เอง</b> (QR หรือ Account Login + OTP) เพราะ session หลุดทุก ~1–2 ชม. — วันที่ 12, 15, 16 ธ.ค.</li>
+      <li>ให้แท็บจองเป็น <b>แท็บที่เลือกอยู่หน้าสุดของหน้าต่างตัวเอง</b> ไม่ซ่อน ไม่ย่อ ไม่ใช่หน้าต่างย่อย — แท็บ hidden ทำ timer ช้าได้ถึง ~60 วินาที</li>
+      <li>ห้ามให้ PC หลับ และตรวจ keep-alive ว่ายังทำงาน</li>
+      <li>เมื่อได้ออเดอร์ <b>ชำระเงินเองภายใน 20 นาที</b> (ปล่อยหมดเวลา = ยกเลิก) — ยกเลิกได้ 3 ครั้ง/วัน อย่าปล่อยออเดอร์หมดอายุ</li>
+      <li>ถ้าขึ้น “system busy” ให้เช็กหน้า Unpaid Orders ก่อน retry เพราะออเดอร์อาจถูกสร้างแล้ว</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>ความเสี่ยงที่ยังเหลือ</h2>
+    <ul class="check">
+      <li>ชั้น 1 หมดเร็วมาก (~1 นาทีหลังเปิดขาย) และเมื่อเหลือ ≤4 ที่นั่ง ระบบจัดที่นั่งให้เอง เงื่อนไข A+C / D+F อาจไม่มีผล</li>
+      <li>เซิร์ฟเวอร์ช้าหลังเปิดขาย: ตัวเลขขึ้นหลังเวลาเปิด ~6–10 วินาที ขั้นตอนจองใช้ ~12–36 วินาที</li>
+      <li>ยังไม่ได้ตัดสินใจเพิ่มขบวนสำรอง C446 (08:29) หรือ C450 (12:25) ให้ขา 1</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>ผลทดสอบจริง 6 ธ.ค.</h2>
+    <table>
+      <thead><tr><th>ขบวน</th><th>เปิดจอง</th><th>ผล</th><th>ที่นั่ง</th></tr></thead>
+      <tbody>
+        <tr><td>C86</td><td>13:30</td><td>ได้ออเดอร์ · pick→คิว ~11.9 วิ</td><td>10D, 10F (ขอ A/C ได้ D/F) · 303 ¥/ใบ</td></tr>
+        <tr><td>C88</td><td>14:00</td><td>ได้ออเดอร์ · pick→คิว ~10.1 วิ</td><td>10D, 10F · 111 ¥/ใบ (ชั้น 1 เหลือ 2 ที่)</td></tr>
+        <tr><td>C396</td><td>15:15</td><td>ได้ออเดอร์ · pick→ยืนยัน ~27.8 วิ</td><td>10A, 10C · 303 ¥/ใบ</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>ติดตามที่นั่ง</h2>
+    <p><a class="btn" href="dash/">เปิด dashboard ที่นั่งชั้น 1 (ข้อมูล ณ 12 ธ.ค.)</a></p>
+  </section>
+</main>
+<script src="yunnan.js"></script>
+</body>
+</html>
