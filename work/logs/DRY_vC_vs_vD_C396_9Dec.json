@@ -1,0 +1,28 @@
+{
+  "run": "DRY C396 LHM->KMM 2026-12-23, vC vs vD alternating, 10 rounds each, 8 s spacing, 9 Dec 15:41-15:50 Thai. DRY stops before confirm. Only second class was seen (first class gone).",
+  "vD": "vC + PAR_QC 1 (getQueueCount parallel with checkOrderInfo) + FAST_CONF 1 (ready to confirm right after checkOrderInfo, getQueueCount runs in background and its result is only logged, op_2 queue-longer-than-seats check skipped)",
+  "metric": "pick -> ready to confirm, seconds (vC: end of getQueueCount; vD: after checkOrderInfo)",
+  "rows_pick_to_ready_s": [
+    {"i": 1, "C": 4.43, "D": 2.42, "vis": "visible"},
+    {"i": 2, "C": 4.07, "D": 3.07, "vis": "hidden"},
+    {"i": 3, "C": 3.16, "D": 2.61, "vis": "hidden"},
+    {"i": 4, "C": 4.24, "D": 6.75, "vis": "visible"},
+    {"i": 5, "C": 3.79, "D": 8.14, "vis": "visible"},
+    {"i": 6, "C": 2.89, "D": 2.66, "vis": "visible"},
+    {"i": 7, "C": 6.93, "D": null, "vis": "visible", "note": "vD no ready mark"},
+    {"i": 8, "C": 10.78, "D": 11.36, "vis": "visible", "note": "server slow both"},
+    {"i": 9, "C": 2.96, "D": 2.28, "vis": "visible"},
+    {"i": 10, "C": 3.96, "D": 2.27, "vis": "hidden"}
+  ],
+  "summary": {
+    "vC": {"n": 10, "median_s": 4.07, "min_s": 2.89, "max_s": 10.78},
+    "vD": {"n": 9, "median_s": 2.66, "min_s": 2.27, "max_s": 11.36},
+    "paired_diff_D_minus_C_s": {"pairs": 9, "median": -0.55, "mean": 0.14, "D_faster": 6, "D_slower": 3},
+    "visible_only_median_s": {"vC": 4.24, "vD": 6.76, "n_vC": 7, "n_vD": 5}
+  },
+  "step_median_s": {
+    "vC": {"submitOrderRequest": 0.88, "initDc": 0.90, "checkOrderInfo": 1.17, "getQueueCount": 0.73},
+    "vD": {"submitOrderRequest": 0.74, "initDc": 1.26, "checkOrderInfo": 0.67, "getQueueCount": 0.67}
+  },
+  "conclusion": "Inconclusive. Expected saving is about 0.7 s (the getQueueCount wait), but server spikes of 3-8 s swamp it. No clear proof vD is faster. DRY cannot test confirm or the real queue."
+}

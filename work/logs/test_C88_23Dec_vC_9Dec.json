@@ -1,0 +1,29 @@
+{
+  "run": "C88 EUM->LHM travel 2026-12-23, first class only, vC, real (DRY false), release 14:00 Thai 9 Dec (07:00Z)",
+  "order_source": "none. No order created. Script confirm accepted (submitStatus true, isAsync 1) but queue failed: no enough tickets. App not pressed by user.",
+  "mode": "nopp vB parQC 0 subHedge 0 initHedge 0 qcBusyRetries 2",
+  "pollStats0": {"polls": 21, "ok": 17, "abort": 4, "http": 0, "bad": 0, "nodata": 0, "latMinMs": 335, "latMedMs": 458, "latMaxMs": 5949},
+  "pick0": ["C88", "first", "2", "14", 21, 1758, 17],
+  "pickHdr0_serverTime": "Wed, 09 Dec 2026 07:00:01 GMT",
+  "stamps_ms": {"pick0": 377839, "getQueueCount": 381909, "preConfirm": 381965, "confirm": 382736},
+  "step_timing_ms_start_hdr_resp": {
+    "submitOrderRequest": [377845, 379132, 379133],
+    "initDc": [379133, 380465, 380499],
+    "checkOrderInfo": [380469, 381167, 381168],
+    "getQueueCount": [381169, 381909, 381909],
+    "confirmSingleForQueue": [381965, 382735, 382735]
+  },
+  "earlyResult": "validated by server",
+  "confirm0": {"status": true, "isAsync": "1", "submitStatus": true},
+  "waits": {"w0_0": [385705, -100], "w0_3": [388388, -100], "w0_7": [391470, -100]},
+  "queueFail0": "没有足够的票!",
+  "retrying": [1, ["C88first"]],
+  "pollStats1": {"polls": 8, "ok": 8, "latMedMs": 364, "latMaxMs": 1169},
+  "pick1": {"none": 1, "polls": 8, "blocked": false},
+  "done": "retry found no other candidate; earlier failure: queue failed after confirm: 没有足够的票!",
+  "pendingWatch": null,
+  "spikes_ms": {},
+  "lagMaxMs": 59761,
+  "queryErr": [4, "AbortError: signal is aborted without reason"],
+  "my_orders_after": "orderDBList empty; orderCacheDTO status 3 message no enough tickets, ticketCount 2, requestTime 15:00:06 Beijing (a failed queue record, not an order)"
+}

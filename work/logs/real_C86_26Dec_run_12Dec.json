@@ -1,0 +1,23 @@
+{
+ "result": "NO TICKET: sale not open (C86 26 Dec = 暂停发售, 列车运行图调整). Script done='no ticket found'. No order created, nothing to pay.",
+ "times_thai": {"armed": "13:17", "release_planned": "13:30:00", "result_read": "13:34-13:40"},
+ "config": {"date": "2026-12-26", "train": "C86", "class": "first", "choose": "1A1C", "mode": "nopp vC parQC=1 tickWorker on prefetch 2", "baselineOrders": []},
+ "api_log": {
+  "pollStats0": {"polls": 236, "ok": 236, "abort": 0, "http": 0, "bad": 0, "nodata": 0, "latMin": 309, "latMed": 338, "latMax": 6275, "tmo": 6000},
+  "pick0": {"none": 1, "polls": 236, "blocked": false},
+  "ms_pick0": 924730,
+  "done": "no ticket found",
+  "net": {"proto": {"http/1.1": 244, "?": 2}, "n": 246, "queuedTop3Ms": [155, 150, 149]},
+  "spikes": {}, "lagMaxMs": 59766,
+  "cp": {"-60000": ["hidden", 59750, 3437], "-10000": ["hidden", 59750, 1315], "0": ["hidden", 59750, 1256], "5000": ["hidden", 59750, 1318], "15000": ["hidden", 59750, 1180], "30000": ["hidden", 59750, 828]},
+  "vis_ms": [[0,"visible"],[27023,"hidden"],[100041,"visible"],[102365,"hidden"],[229392,"visible"],[232011,"hidden"],[431584,"visible"],[531654,"hidden"],[1055489,"visible"],[1087677,"hidden"],[1477184,"visible"]],
+  "timing": {"getPassengerDTOspp0": {"s": 720811, "h": 721436, "r": 721461}, "getPassengerDTOspp0H": {"s": 603394}}
+ },
+ "market_check_after": "queryG C86 26 Dec: f11=IS_TIME_NOT_BUY, f1='列车运行图调整,暂停发售'",
+ "keepalive": {"watcher_tab_kaCount": 1922, "bad": 0, "lost": null},
+ "observations": [
+  "Sale did not open at 13:30; no seats were ever visible, so confirm/queue steps never ran.",
+  "Booking tab was HIDDEN (visibilityState) at checkpoints -60s..+30s; timer lag up to 59.7 s (Chrome background throttling). Would delay a real booking up to ~1 min. Tab must be the selected front tab in its own window.",
+  "Polls healthy: 236/236 ok, median 338 ms, max 6275 ms."
+ ]
+}

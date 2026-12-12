@@ -1,0 +1,27 @@
+{
+ "test": "C396 LHM-KMM 25 Dec 2026, run 11 Dec 2026 release 15:15 Thai (08:15:00Z)",
+ "trains": [
+  "C396"
+ ],
+ "class_order": [
+  "first"
+ ],
+ "result": "FAILED, no order: queued OK then 没有足够的票 (not enough tickets); no unpaid order left",
+ "first_seen": "08:15:01 GMT, 7 first-class seats",
+ "pick_to_confirm_s": 7.05,
+ "log_notes": [
+  "C396 LHM->KMM 25 Dec first class, test run 11 Dec 2026, release 15:15:00 Thai (08:15:00Z). Script v8 leg4_C396.js, tab 1961755636. (':'->§ and '='->_ in the dump below; tokens redacted)",
+  "RESULT: queued ok (confirmSingleForQueue submitStatus true), then queue failed \"没有足够的票!\" (not enough tickets); retry found no other candidate (only C396/first allowed); no order left.",
+  "LOG HEAD: mode nopp vB parQC_0 subHedge_0 initHedge_0 qcBusyRetries_2",
+  "timing(page-clock ms): getPassengerDTOspp0 s2640072 r2329617 | getPassengerDTOspp0H s2641874 | submitOrderRequest s2668995 h2671010 r2671011 | initDc s2671012 h2672178 | checkOrderInfo s2672181 h2673602 | getQueueCount s2673607 h2674294 | confirmSingleForQueue s2674296 h2676042 | queryOrderWaitTime s2705707 | queryMyOrderNoCompleteC s2706405",
+  "prefetch 2; pickHdr0 [1370,\"Fri, 11 Dec 2026 08:15:01 GMT\",null,2320,1000]",
+  "pollStats0 polls 27 ok 22 abort 2 http 0 bad 0 nodata 0 latMin 325 latMed 450 latMax 3193 tmo 6000",
+  "ms_pick0 2668990; pick0 [\"C396\",\"first\",\"7\",\"有\",27,3510,23]; earlyCheck sent 2672182 validated by server; checkOrderInfo0 [true,null,\"Y\",null]",
+  "getQueueCount0 [\"\",\"0\",\"false\"]; sending0 confirmSingleForQueue choose_1A1C; ms_confirm0 2676042; confirm0 [true,[],{isAsync 1, submitStatus true}]",
+  "w0_0..w0_7 [ms, -100, false, null] (queryOrderWaitTime: -100 = still queuing) from 2676939 to 2683527",
+  "pendingWatch \"fail\"; queueFail0 \"没有足够的票!\"; retrying [1,[\"C396first\"],{}]",
+  "pollStats1 polls 146 ok 144 abort 2 latMin 313 latMed 341 latMax 3691 tmo 6000; pick1 {none 1, polls 146, blocked false}",
+  "done \"retry found no other candidate; earlier failure: queue failed after confirm: 没有足够的票!\"; spikes {}; lagMaxMs 59768",
+  "Dashboard observed: after 15:15 LHM->KMM day 25 all four trains (C396 N/N, C644 N, C640 N, C456 N) sold out by 15:21; C396 had 7 first-class seats at pick."
+ ]
+}

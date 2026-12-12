@@ -1,0 +1,28 @@
+{
+  "run": "C86 KMM->LHM travel 2026-12-23, first class only, vC, real (DRY false), release 13:30 Thai 9 Dec",
+  "order_source": "most likely 12306 APP press by user (script confirm rejected as too frequent; seats D/F differ from requested A+C)",
+  "mode": "nopp vB parQC 0 subHedge 0 initHedge 0 qcBusyRetries 2",
+  "pollStats0": {"polls": 27, "ok": 19, "abort": 5, "http": 0, "bad": 0, "nodata": 0, "latMinMs": 333, "latMedMs": 664, "latMaxMs": 5107, "timeoutMs": 6000},
+  "stamps_ms": {"pick0": 1026091, "getQueueCount": 1032452, "preConfirm": 1032452, "confirm": 1033187},
+  "step_timing_ms_start_hdr_resp": {
+    "submitOrderRequest": [1026092, 1028782, 1028782],
+    "initDc": [1028782, 1029790, 1029835],
+    "checkOrderInfo": [1029792, 1031444, 1031445],
+    "getQueueCount": [1031445, 1032452, 1032452],
+    "confirmSingleForQueue": [1032453, 1033187, 1033187],
+    "queryOrderWaitTime": [1039036, 1036031, 1036032]
+  },
+  "earlyCheck": "sent 1029793",
+  "earlyResult": "validated by server",
+  "sending0": "confirmSingleForQueue choose 1A1C",
+  "confirm0": {"status": true, "errMsg": "您的请求过于频繁，请稍后重试！", "submitStatus": false},
+  "waits": {"w0_0": [1034604, 3, false, null], "w0_1": [1036032, 3, false, null]},
+  "pendingWatch": null,
+  "done": "confirm reply NOT a clean success; an order EXISTS. CHECK 12306 My Orders NOW (not resent)",
+  "spikes_ms": {"submitOrderRequest": 2690, "queryMyOrderNoCompleteO2": 4681},
+  "lagMaxMs": 59758,
+  "queryErr": [5, "AbortError: signal is aborted without reason"],
+  "keepalive": {"ticks": 236, "bad": 4, "last": "06:35:38 ok"},
+  "visibility": "visible",
+  "order_seen": "first class coach 09 seats 10D/10F, 303 CNY each, unpaid, pay limit 13:50:14 Thai"
+}

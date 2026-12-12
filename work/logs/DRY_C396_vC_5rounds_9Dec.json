@@ -1,0 +1,12 @@
+{
+  "run": "DRY C396 LHM->KMM travel 2026-12-23, vC, 5 rounds, 30 s between rounds, 9 Dec 15:27-15:36 Thai (after user-requested cancel of the C396 order)",
+  "note": "All rounds saw only SECOND class (first class gone after cancel). DRY stops before confirmSingleForQueue. No order created. Rounds 2, 3 and 5 ran with tab visibility hidden at start (visEnd hidden in 2 and 5) which slows timers.",
+  "rounds": [
+    {"i": 1, "pick_ms": 5015, "getQueueCount_ms": 8686, "pick_to_gQC_s": 3.67, "class": "second", "polls": 4, "latMed_ms": 4703, "lag_ms": 10, "vis": "visible/visible", "timeout": false},
+    {"i": 2, "pick_ms": 1601, "getQueueCount_ms": 5290, "pick_to_gQC_s": 3.69, "class": "second", "polls": 3, "latMed_ms": 398, "lag_ms": 953, "vis": "hidden/hidden", "timeout": false},
+    {"i": 3, "pick_ms": 2189, "getQueueCount_ms": null, "pick_to_gQC_s": null, "class": "second", "polls": 3, "latMed_ms": 842, "lag_ms": 45751, "vis": "hidden/visible", "timeout": false, "note": "no getQueueCount in 70 s, page timer stall 45.7 s"},
+    {"i": 4, "pick_ms": 4817, "getQueueCount_ms": 8530, "pick_to_gQC_s": 3.71, "class": "second", "polls": 4, "latMed_ms": 4338, "lag_ms": 14, "vis": "visible/visible", "timeout": false},
+    {"i": 5, "pick_ms": 1554, "getQueueCount_ms": 6147, "pick_to_gQC_s": 4.59, "class": "second", "polls": 2, "latMed_ms": 404, "lag_ms": 900, "vis": "hidden/hidden", "timeout": false}
+  ],
+  "summary": {"ok_rounds": 4, "failed_rounds": 1, "pick_to_getQueueCount_median_s": 3.7, "range_s": [3.67, 4.59]}
+}

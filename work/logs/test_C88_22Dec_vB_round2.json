@@ -1,0 +1,11 @@
+{"test":"C88 EUM->LHM travel 2026-12-22, vB, real, release 14:00 Thai (07:00:00Z), armed 13:53:59 Thai in-session",
+"result":"NO ORDER. Confirm accepted (isAsync, 1A1C first class) but server queue ended status 3 '没有足够的票' (not enough tickets) at 15:00:37 Beijing = 14:00:37 Thai. No unpaid order exists (queryMyOrderNoComplete: cache entry only, status 3, waitTime -2). Script log line 'an order EXISTS' is misleading here. Nothing to pay or cancel.",
+"pick":{"train":"C88","class":"first","seats_left":2,"pickHdr0":{"detect_delay_ms":1204,"server_date":"Tue, 08 Dec 2026 07:00:02 GMT"},"ms_pick0":363040},
+"steps_ms":{"submitOrderRequest":[363042,363814],"initDc":[363814,364564],"checkOrderInfo(early sent 364566)":[364565,365223],"getQueueCount":[365223,365874],"preConfirm_lap":367726,"confirmSingleForQueue":[367727,369063],"queryOrderWaitTime_start":384353},
+"derived_s":{"release_to_seats_seen":"about 2","pick_to_getQueueCount":2.83,"pick_to_confirm_sent":4.69,"getQueueCount_to_preConfirm":1.85,"confirm_call":1.34,"confirm_to_server_result":"about 30"},
+"getQueueCount0":{"count":"0","op_2":"false"},
+"pollStats0":{"polls":23,"ok":18,"abort":2,"http":0,"bad":0,"nodata":0,"latMin":328,"latMed":1204,"latMax":6196,"tmo":6000},
+"rate_limit_or_captcha":"none (http 0, bad 0); 2 AbortError = 6 s poll timeout",
+"spikes":{"queryMyOrderNoCompleteO2":6113},"lagMaxMs":50748,"tab_visible":true,"keepalive":{"checks":396,"bad":18,"note":"no new bad since 13:56"},
+"senior_dev_rules":{"preConfirm_lap_gt_1s_after_getQueueCount":"YES 1.85 s -> consider vA c0Pre patch only (could save about 1 s)","qcRetry_ge_0.4s":"no (single getQueueCount 0.65 s)","rate_limit_pre_poll":"no -> keep vB"},
+"note":"Seats seen at +2 s but only 2 seats and many buyers; lost in server queue. Slow pick: poll latMed 1204 ms (vs 361 ms C86)."}

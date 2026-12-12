@@ -1,0 +1,297 @@
+{
+ "test": "C88 EUM-LHM 25 Dec 2026, run 11 Dec 2026 release 14:00 Thai (07:00:00Z)",
+ "config": "TRAINS C88,C442,C374,C988; CLASS_ORDER first,second (backup train/class were enabled)",
+ "result": "SUCCESS: C88 second class (backup class), coach 16 seats 10A and 10B, 70 CNY each, total 140 CNY, UNPAID, pay deadline 15:21:14 Beijing (14:21:14 Thai)",
+ "first_class_attempt": "2 first-class seats seen 07:00:01 GMT, confirmed 1A1C, queue answered not enough tickets",
+ "log": {
+  "mode": "nopp vB parQC=0 subHedge=0 initHedge=0 qcBusyRetries=2",
+  "timing": {
+   "queryMyOrderNoCompleteO1": {
+    "s": 2
+   },
+   "getPassengerDTOspp0": {
+    "s": 986077,
+    "h": 991984,
+    "r": 992006
+   },
+   "getPassengerDTOspp0H": {
+    "s": 988755
+   },
+   "queryMyOrderNoCompleteO2": {
+    "s": 3417
+   },
+   "queryMyOrderNoCompleteO3": {
+    "s": 7540,
+    "h": 8208,
+    "r": 8208
+   },
+   "submitOrderRequest": {
+    "s": 1075185,
+    "h": 1075886,
+    "r": 1075887
+   },
+   "initDc": {
+    "s": 1075887,
+    "h": 1076693,
+    "tok": 1076693,
+    "r": 1076732
+   },
+   "checkOrderInfo": {
+    "s": 1076693,
+    "h": 1077351,
+    "r": 1077351
+   },
+   "queryMyOrderNoCompleteC": {
+    "s": 1099554,
+    "h": 1101008,
+    "r": 1101008
+   },
+   "getQueueCountqc": {
+    "s": 1077352,
+    "h": 1078045,
+    "r": 1078046
+   },
+   "confirmSingleForQueue": {
+    "s": 1078047,
+    "h": 1079512,
+    "r": 1079512
+   },
+   "queryOrderWaitTime": {
+    "s": 1099555,
+    "h": 1102031,
+    "r": 1102031
+   },
+   "queryMyOrderNoCompleteO4": {
+    "s": 1073698,
+    "h": 1075162,
+    "r": 1075185
+   }
+  },
+  "queryErr": [
+   4,
+   "AbortError: signal is aborted without reason"
+  ],
+  "prefetch": 2,
+  "baselineOrders": [],
+  "baselineLate": 1,
+  "pickHdr0": [
+   4018,
+   "Fri, 11 Dec 2026 07:00:01 GMT",
+   null,
+   1935,
+   1000
+  ],
+  "pollStats0": {
+   "polls": 25,
+   "ok": 18,
+   "abort": 4,
+   "http": 0,
+   "bad": 0,
+   "nodata": 0,
+   "latMin": 331,
+   "latMed": 367,
+   "latMax": 5839,
+   "tmo": 6000
+  },
+  "ms_pick0": 1027219,
+  "pick0": [
+   "C88",
+   "first",
+   "2",
+   "14",
+   25,
+   3520,
+   18
+  ],
+  "earlyCheck": "sent 1076694",
+  "earlyResult": "validated by server",
+  "checkOrderInfo0": [
+   true,
+   null,
+   "Y",
+   null
+  ],
+  "ms_getQueueCount0": 1030249,
+  "getQueueCount0": [
+   "",
+   "0",
+   "false"
+  ],
+  "ms_preConfirm0": 1030894,
+  "sending0": "confirmSingleForQueue choose=1A1C",
+  "ms_confirm0": 1031629,
+  "confirm0": [
+   true,
+   [],
+   {
+    "isAsync": "1",
+    "submitStatus": true
+   }
+  ],
+  "w0_0": [
+   1032551,
+   -100,
+   false,
+   null
+  ],
+  "w0_1": [
+   1033224,
+   -100,
+   false,
+   null
+  ],
+  "w0_2": [
+   1034654,
+   -100,
+   false,
+   null
+  ],
+  "w0_3": [
+   1035343,
+   -100,
+   false,
+   null
+  ],
+  "w0_4": [
+   1036467,
+   -100,
+   false,
+   null
+  ],
+  "w0_5": [
+   1037125,
+   -100,
+   false,
+   null
+  ],
+  "w0_6": [
+   1037784,
+   -100,
+   false,
+   null
+  ],
+  "w0_7": [
+   1038431,
+   -100,
+   false,
+   null
+  ],
+  "pendingWatch": "fail",
+  "queueFail0": "没有足够的票!",
+  "retrying": [
+   1,
+   [
+    "C88first"
+   ],
+   {}
+  ],
+  "pickHdr1": [
+   409,
+   "Fri, 11 Dec 2026 07:00:48 GMT",
+   null,
+   253,
+   1000
+  ],
+  "pollStats1": {
+   "polls": 3,
+   "ok": 1,
+   "abort": 0,
+   "http": 0,
+   "bad": 0,
+   "nodata": 0,
+   "latMin": 409,
+   "latMed": 409,
+   "latMax": 409,
+   "tmo": 6000
+  },
+  "ms_pick1": 1074107,
+  "pick1": [
+   "C88",
+   "second",
+   "无",
+   "14",
+   3,
+   48726,
+   19
+  ],
+  "checkOrderInfo1": [
+   true,
+   null,
+   "Y",
+   null
+  ],
+  "ms_getQueueCount1": 1078046,
+  "getQueueCount1": [
+   "",
+   "4",
+   "false"
+  ],
+  "ms_preConfirm1": 1078046,
+  "sending1": "confirmSingleForQueue choose=1D1F",
+  "ms_confirm1": 1079512,
+  "confirm1": [
+   true,
+   [],
+   {
+    "isAsync": "1",
+    "submitStatus": true
+   }
+  ],
+  "w1_0": [
+   1080439,
+   -100,
+   false,
+   null
+  ],
+  "w1_1": [
+   1081059,
+   -100,
+   false,
+   null
+  ],
+  "w1_2": [
+   1081717,
+   -100,
+   false,
+   null
+  ],
+  "w1_3": [
+   1082356,
+   -100,
+   false,
+   null
+  ],
+  "w1_4": [
+   1083738,
+   -100,
+   false,
+   null
+  ],
+  "w1_5": [
+   1084374,
+   -100,
+   false,
+   null
+  ],
+  "w1_6": [
+   1085026,
+   -100,
+   false,
+   null
+  ],
+  "w1_7": [
+   1086132,
+   -100,
+   false,
+   null
+  ],
+  "ms_orderId": 1102031,
+  "orderId": "[redacted]",
+  "note": "order UNPAID: pay it yourself in 12306 My Orders",
+  "done": true,
+  "spikes": {
+   "getPassengerDTOspp0": 5929
+  },
+  "lagMaxMs": 59766
+ }
+}

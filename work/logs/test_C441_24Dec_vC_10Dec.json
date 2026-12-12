@@ -1,0 +1,70 @@
+{
+ "mode": "nopp vB",
+ "note": "C441 LHM->EUM 24 Dec first class, 10 Dec 2026 15:15 release; re-armed 15:13 after login loss; order id removed",
+ "baselineOrders": [],
+ "prefetch": 2,
+ "pollStats0": {
+  "polls": 29,
+  "ok": 20,
+  "abort": 6,
+  "latMin": 342,
+  "latMed": 395,
+  "latMax": 1169
+ },
+ "pick0": {
+  "train": "C441",
+  "class": "first",
+  "first_cell": "有",
+  "polls": 29,
+  "ms_from_release_srv": 2233,
+  "ms_since_script_start": 45293
+ },
+ "pickHdr0": [
+  1169,
+  "Thu, 10 Dec 2026 08:15:01 GMT",
+  null,
+  1504,
+  282
+ ],
+ "earlyCheck": "sent 46840",
+ "earlyResult": "validated by server",
+ "checkOrderInfo0": [
+  true,
+  null,
+  "Y",
+  null
+ ],
+ "ms_getQueueCount0": 48302,
+ "getQueueCount0": [
+  "",
+  "0",
+  "false"
+ ],
+ "ms_preConfirm0": 49406,
+ "sending0": "confirmSingleForQueue choose=1A1C",
+ "ms_confirm0": 50168,
+ "confirm0": [
+  true,
+  [],
+  {
+   "isAsync": "1",
+   "submitStatus": true
+  }
+ ],
+ "wait": {
+  "w0_0": [
+   51168,
+   -100
+  ],
+  "w0_7": [
+   62916,
+   -100
+  ]
+ },
+ "ms_orderId": 90796,
+ "result": "ORDER CREATED (UNPAID, test, not paid)",
+ "spikes": {
+  "getPassengerDTOspp0": 6954
+ },
+ "lagMaxMs": 3
+}

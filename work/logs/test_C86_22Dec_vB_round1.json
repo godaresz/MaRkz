@@ -1,0 +1,14 @@
+{
+ "test": "C86 KMM->LHM travel 2026-12-22, vB, real (non-DRY), release 13:30 Thai (06:30:00Z), armed by Claude in-session at 13:24 (cloud ARM task could not arm)",
+ "result": "ORDER CREATED (unpaid) on 2nd attempt: C454 first class, coach 08, seats 09A+09C, 606.0 CNY, pay limit 2026-12-08 14:51:44 Beijing = 13:51:44 Thai. Not paid, not cancelled.",
+ "attempt0": {"pick": "C86 first class, 3 seats ('有' count 3), found +0.72 s after release (28 polls, 22 ok, 3 abort, latMed 361 ms, latMax 4775 ms)", "pickHdr0": {"detect_delay_ms": 403, "server_date": "Tue, 08 Dec 2026 06:30:00 GMT", "age": null, "clock_offset_ms": 226, "uncertainty_ms": 1000}, "ms_pick0": 357859, "ms_getQueueCount0": 362072, "pick_to_getQueueCount_s": 4.21, "getQueueCount0": {"ticket": "", "count": "5", "op_2": "true"}, "fail0": "queue longer than seats left (count 5 > 3 seats); C86first excluded, retry", "earlyCheck": "sent 439203 (attempt1)", "queryMyOrderNoCompleteO2": "6.5 s (gate check, spike)"},
+ "attempt1": {"pick": "C454 first class, 6 seats, found +80.56 s after release (170 polls, 169 ok, 1 abort, latMed 349 ms, latMax 5518 ms)", "pickHdr1": {"detect_delay_ms": 1436, "server_date": "Tue, 08 Dec 2026 06:31:19 GMT", "clock_offset_ms": 1348, "uncertainty_ms": 346.5}, "ms_pick1": 436574, "steps_ms": {"submitOrderRequest": [436575, 437376], "initDc": [437376, 439238], "checkOrderInfo (early, validated by server)": [439202, 439869], "getQueueCount": [439871, 440530], "preConfirm_lap": 440695, "confirmSingleForQueue": [440695, 441551], "queryOrderWaitTime first/ orderId": [444630, 462099]}, "pick_to_getQueueCount_s": 3.96, "getQueueCount1": {"ticket": "", "count": "0", "op_2": "false"}, "canChooseSeats": "Y", "choose_seats": "1A1C", "confirm1": {"status": true, "submitStatus": true, "isAsync": "1"}, "queryOrderWaitTime": "-100 (processing) for first 8 logged calls then orderId at +20.5 s after confirm", "pick_to_orderId_s": 25.5},
+ "timeline_thai": {"13:24:03": "armed", "13:30:00": "release; C86 first seats seen +0.7 s", "13:30:05": "getQueueCount: queue 5 > seats 3, skip", "13:31:19": "C454 first class seen (+80.6 s)", "13:31:24": "confirm sent (1A1C)", "13:31:44": "orderId received (20.5 s queue)", "13:51:44": "pay limit"},
+ "qcRetry": "none", "subRetry": "none", "hedge/slow/blocked/noData": "none", "queryErr": "1 AbortError (poll aborted by timeout/pick)",
+ "lagMaxMs": 59759, "lag_note": "one 60 s page-timer stall (when unknown, picks not visibly delayed); tab was visible",
+ "spikes": {"queryMyOrderNoCompleteO2": 6500},
+ "keepalive": {"kaN": 364, "kaBad": 18, "pause": "06:29:30Z-06:31:30Z"},
+ "rate_limit_or_captcha": "none seen",
+ "baselineOrders": [], "prefetch": 2,
+ "observations": ["Seat A+C granted (09A, 09C).", "First candidate skipped by queue>seats rule; second train booked.", "Order took 20.5 s from confirm to orderId (queue waitTime -100)."]
+}

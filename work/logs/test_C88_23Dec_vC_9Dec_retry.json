@@ -1,0 +1,7 @@
+{
+  "run": "C88 EUM->LHM travel 2026-12-23, first class only, vC retry started about 14:26 Thai 9 Dec (after minute 21 from 14:00 round)",
+  "order_source": "none. No order. Script found no first class ticket.",
+  "pollStats0": {"polls": 199, "ok": 198, "abort": 1, "http": 0, "bad": 0, "nodata": 0, "latMinMs": 306, "latMedMs": 362, "latMaxMs": 5115},
+  "pick0": {"none": 1, "polls": 199, "blocked": false},
+  "done": "no ticket found"
+}

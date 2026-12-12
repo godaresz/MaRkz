@@ -1,0 +1,115 @@
+{
+ "test": "DRY C441 LHM->EUM travel 2026-12-20 first class, 2 passengers, paired vC vs vB alternating, 10 rounds each, 8 Dec 14:30-14:37 Thai (12306 slow: poll 0.35-5.9 s)",
+ "vC_solo_run_10rounds_earlier": "chain med 4.68 s (9 ok, 1 retry)",
+ "paired": {
+  "vC": {
+   "rows_ms_pick_mq": [
+    [
+     358,
+     null
+    ],
+    [
+     384,
+     8307
+    ],
+    [
+     6093,
+     11984
+    ],
+    [
+     363,
+     6504
+    ],
+    [
+     416,
+     10023
+    ],
+    [
+     1216,
+     4508
+    ],
+    [
+     579,
+     7334
+    ],
+    [
+     365,
+     10031
+    ],
+    [
+     3895,
+     6968
+    ],
+    [
+     375,
+     9685
+    ]
+   ],
+   "stats": {
+    "n_ok": 9,
+    "pick_med": 0.4,
+    "q_med": 8.31,
+    "q_mean": 8.37,
+    "chain_med": 6.75,
+    "chain_mean": 6.85,
+    "chain_min": 3.073,
+    "chain_max": 9.666
+   }
+  },
+  "vB": {
+   "rows_ms_pick_mq": [
+    [
+     4194,
+     8241
+    ],
+    [
+     388,
+     8821
+    ],
+    [
+     1661,
+     4703
+    ],
+    [
+     323,
+     10220
+    ],
+    [
+     928,
+     3945
+    ],
+    [
+     2487,
+     8286
+    ],
+    [
+     398,
+     7466
+    ],
+    [
+     384,
+     13003
+    ],
+    [
+     443,
+     9390
+    ],
+    [
+     352,
+     4248
+    ]
+   ],
+   "stats": {
+    "n_ok": 10,
+    "pick_med": 0.4205,
+    "q_med": 8.26,
+    "q_mean": 7.83,
+    "chain_med": 6.43,
+    "chain_mean": 6.68,
+    "chain_min": 3.017,
+    "chain_max": 12.619
+   }
+  }
+ },
+ "note": "chain = getQueueCount - pick. vC round1 had fail0 then retry (mq None). DRY stops before confirm, so c0Pre effect (preConfirm gate) is NOT measured by DRY."
+}

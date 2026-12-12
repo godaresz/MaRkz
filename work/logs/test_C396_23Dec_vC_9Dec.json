@@ -1,0 +1,36 @@
+{
+  "run": "C396 LHM->KMM travel 2026-12-23, first class only, vC, real (DRY false), release 15:15 Thai (08:15Z), armed 15:06 Thai in-session",
+  "order_source": "SCRIPT. confirmSingleForQueue accepted (submitStatus true, isAsync 1); script itself received the orderId. App not pressed.",
+  "result": "ORDER CREATED (unpaid): C396 first class, coach 08, seats 09A + 09C (requested D+F, 12306 assigned A+C), 303.0 CNY each, total 606.0 CNY. Created 15:16:49 Thai, pay limit 15:35:54 Thai. Not paid, not cancelled.",
+  "mode": "nopp vB parQC 0 subHedge 0 initHedge 0 qcBusyRetries 2",
+  "pollStats0": {"polls": 7, "ok": 6, "abort": 1, "http": 0, "bad": 0, "nodata": 0, "latMinMs": 497, "latMedMs": 4613, "latMaxMs": 6186},
+  "pick0": ["C396", "first", "7", "有", 7, 32973, 6],
+  "pickHdr0": {"detect_delay_ms": 6189, "server_date": "Wed, 09 Dec 2026 08:15:29 GMT"},
+  "stamps_ms": {"pick0": 565394, "getQueueCount_end": 568912, "preConfirm": 570205, "confirm_start": 570206, "confirm_end": 570986, "orderId": 594636},
+  "step_timing_ms_start_hdr_resp": {
+    "submitOrderRequest": [565403, 566168, 566169],
+    "initDc": [566169, 567040, 567079],
+    "checkOrderInfo_early_sent_567053": [567046, 567808, 567809],
+    "getQueueCount": [567810, 568911, 568912],
+    "confirmSingleForQueue": [570206, 570985, 570986],
+    "queryOrderWaitTime_last": [593195, 594635, 594636]
+  },
+  "derived_s": {
+    "release_to_seats_seen_server_clock": 29,
+    "pick_to_getQueueCount": 3.52,
+    "getQueueCount_to_preConfirm": 1.29,
+    "confirm_call": 0.78,
+    "confirm_to_orderId": 23.65,
+    "pick_to_orderId": 29.24
+  },
+  "getQueueCount0": {"ticket": "", "count": "0", "op_2": "false"},
+  "earlyResult": "validated by server",
+  "choose_seats": "1D1F requested",
+  "waits": {"w0_0": [572918, -100], "w0_2": [576926, -100], "w0_4": [581013, -100], "w0_6": [584925, 3]},
+  "vC_patches_exercised": "no queueFail, no pendingWatch, no retrying",
+  "spikes_ms": {"getPassengerDTOspp0": 5999},
+  "lagMaxMs": 59761,
+  "queryErr": [1, "AbortError: signal is aborted without reason"],
+  "keepalive": {"ticks": 328, "bad": 6, "last": "08:19:59Z err (after the booking run)"},
+  "visibility": "visible"
+}

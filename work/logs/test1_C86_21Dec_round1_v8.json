@@ -1,0 +1,29 @@
+{
+  "test": "Round 1 - C86 Kunming(KMM)->Lijiang(LHM), travel 2026-12-21, first class A+C, v8 script, 7 Dec 2026",
+  "times_thai": {"planned_release": "13:30:00", "first_seats_seen": "13:30:25 (+25.4 s after release, srv-time estimate)", "confirm_accepted_requestTime_beijing": "2026-12-07 14:30:28", "queue_failed_modifyTime_beijing": "2026-12-07 14:30:38"},
+  "result": "FAILED at queue: message '没有足够的票!' (not enough tickets); no order created; v8 wrongly reported 'an order EXISTS' because failed orderCacheDTO (status 3, waitTime -2) was counted as an order",
+  "api_log": {
+    "mode": "nopp", "queryErr": [26, "AbortError: signal is aborted without reason"], "prefetch": 2, "baselineOrders": "unknown",
+    "ms_pick0": 1422388, "pick0": ["C86", "first", "3", "有", 30, 25380, 1], "earlyCheck": "sent 1424398", "earlyResult": "validated by server",
+    "checkOrderInfo0": [true, null, "Y", null], "ms_getQueueCount0": 1427825, "getQueueCount": ["", "3", "false"],
+    "sending": "confirmSingleForQueue choose=1A2C", "ms_confirm": 1428590, "confirm": [true, [], {"isAsync": "1", "submitStatus": true}],
+    "wait0..7": [[1430787,-100],[1432129,-100],[1432807,-100],[1433417,-100],[1434047,-100],[1434667,-100],[1435963,-100],[1436894,-100]],
+    "done": "confirm accepted, no orderId (waitTime -2); an order EXISTS. CHECK 12306 My Orders NOW (not resent)",
+    "spikes": {"getPassengerDTOspp0": 5978}
+  },
+  "timing_ms_since_script_start": {
+    "queryMyOrderNoCompleteO1": {"s": 1}, "getPassengerDTOspp0": {"s": 1325660, "h": 1331630, "r": 1331638}, "getPassengerDTOspp0H": {"s": 1327653, "h": 4643, "r": 4662},
+    "queryMyOrderNoCompleteO2": {"s": 3409}, "submitOrderRequest": {"s": 1422390, "h": 1423050, "r": 1423051}, "initDc": {"s": 1423051, "h": 1424391, "tok": 1424393, "r": 1424427},
+    "checkOrderInfo": {"s": 1424394, "h": 1426876, "r": 1426890}, "getQueueCountqc": {"s": 1426891, "h": 1427824, "r": 1427825},
+    "confirmSingleForQueue": {"s": 1427827, "h": 1428589, "r": 1428590}, "queryOrderWaitTime": {"s": 1438142, "h": 1439205, "r": 1439206}, "queryMyOrderNoCompleteO3": {"s": 1439206, "h": 1439880, "r": 1439906}
+  },
+  "derived_durations_s": {"submitOrderRequest": 0.66, "initDc": 1.38, "checkOrderInfo": 2.50, "getQueueCount": 0.93, "confirmSingleForQueue": 0.76, "pick_to_confirm_total": 6.2, "confirm_to_failure": "about 10 (13:30:28 -> 13:30:38)"},
+  "orderCacheDTO_after_failure": {"status": 3, "waitTime": -2, "waitCount": 0, "ticketCount": 2, "trainDate": "2026-12-21", "stationTrainCode": "C86", "requestTime_beijing": "2026-12-07 14:30:28", "modifyTime_beijing": "2026-12-07 14:30:38", "message": "没有足够的票!"},
+  "keepalive_at_13_47_thai": {"n": 54, "bad": 1, "note": "one BAD at 06:47:16Z, login verified OK right after (checkUser flag true)"},
+  "observations": [
+    "26 of 30 availability polls aborted at the 3 s timeout (queryErr 26) - the +25 s 'first seats seen' may reflect throttled/slow polling rather than true availability time",
+    "checkOrderInfo was the slowest step (2.5 s)",
+    "Startup burst: first requests (order probe, passenger list) stalled 3-6 s; baselineOrders ended 'unknown'",
+    "Seat preference A+C not tested (no order)"
+  ]
+}

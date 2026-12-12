@@ -1,0 +1,11 @@
+{"test":"C441 LHM->EUM 21Dec v9 (DRY false, order unpaid test), release 08:15:00Z 7Dec",
+"mode":"nopp","baselineOrders":[],"queryErr":[3,"AbortError"],"prefetch":2,
+"ms_pick0":1654110,"pick0":["C441","first","有","有",7,27675,4],
+"earlyCheck":"sent 1656041","earlyResult":"validated by server","checkOrderInfo0":[true,null,"Y",null],
+"ms_getQueueCount0":1657485,"getQueueCount0":["","2","false"],
+"sending0":"confirmSingleForQueue choose=1A2C","ms_confirm0":1658237,"confirm0":[true,[],{"isAsync":"1","submitStatus":true}],
+"w0":[[1659907,-100],[1660535,-100],[1661146,-100],[1661832,-100],[1663201,-100],[1663874,-100],[1664498,-100],[1665152,-100]],
+"ms_orderId":1679121,"done":true,"spikes":{"getPassengerDTOspp0":4817},
+"result_check":{"orderDBList":1,"train":"C441","seats":["first class coach 09 seat 05C","first class coach 09 seat 06A"],"orderCacheDTO":null},
+"keepalive":{"n":33,"bad":1,"last":"08:18:26Z ok"},
+"derived":{"first_seat_seen_after_release_ms":27675,"pick_to_orderId_ms":25011,"confirm_to_orderId_ms":20884}}

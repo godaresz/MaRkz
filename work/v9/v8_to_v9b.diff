@@ -1,0 +1,556 @@
+--- v8/leg1_C86.js	2026-12-08 15:26:15.360109680 +0700
++++ leg1_C86_v9b.js	2026-12-11 15:31:28.413101673 +0700
+@@ -8,10 +8,10 @@
+   DRY: false
+  };/*END*/
+ const C = Object.assign({
+-SEAT: { first: "M", second: "O" }, CHOOSE: { first: "1A1C", second: "1A1B" },
++SEAT: { first: "M", second: "O" }, CHOOSE: { first: "1A1C", second: "1D1F" },
+ POLL_MAX_MS: 90000, POLL_TMO_MS: 6000, POLL_TAIL_AFTER_MS: 45000, POLL_TAIL_STAGGER_MS: 500, PRE_MS: 20000, PRE_STEP_MS: 1300, BLOCK_PAUSE_MS: 3000, BLOCK_MAX: 5, BASE_LATE_TRIES: 6, BASE_LATE_MS: 700, PP_RETRY_MS: 20000, LEAD_MS: 300, WARM_MS: 2500, STAGGER_MS: 150, MAX_INFLIGHT: 4, SLOW_AFTER_MS: 8000, SLOW_STAGGER_MS: 400,
+ WAIT_FIRST_MS: 250, WAIT_MS: 500, WAIT_CALL_MS: 3000, WAIT_MAX_MS: 60000, CACHE_REFRESH_MS: 120000, CACHE_MAX_MS: 240000,
+-MODE: "nopp", PAR_QC: 0, SUB_HEDGE_MS: 0, INIT_HEDGE_MS: 0, QC_BUSY_RETRIES: 2, QC_BUSY_MS: 400, SUB_BUSY_RETRIES: 1, SUB_BUSY_MS: 300, CST_MS: 1500, PAR_GATE: 1, EARLY_C0: 1, HEDGE_MS: 1800, PP_MAX_MS: 8000, QC_MAX_MS: 8000,
++MODE: "nopp", PAR_QC: 1, TICK_WORKER: 1, SOLD_RETRIES: 1, SUB_HEDGE_MS: 0, INIT_HEDGE_MS: 0, QC_BUSY_RETRIES: 2, QC_BUSY_MS: 400, SUB_BUSY_RETRIES: 1, SUB_BUSY_MS: 300, CST_MS: 1500, PAR_GATE: 1, EARLY_C0: 1, HEDGE_MS: 1800, PP_MAX_MS: 8000, QC_MAX_MS: 8000,
+ SOFT_MS: 4000, HARD_MS: 11000, CONF_HARD_MS: 15000, ORDER_CHK_MS: 3000, FINAL_CHK_MS: 8000, INIT_MAX_MS: 12000, INIT_FIRST_MS: 7000, ATTEMPTS: 5, SAME_RETRIES: 2, DRY: true
+ }, TASK);
+ const CK = "API_CONF_" + C.DATE + C.FROM[0] + C.TO[0], prev = +SS.getItem(CK) || 0;
+@@ -23,6 +23,7 @@
+ let lagMax = 0, lagAt = now(); const lagId = setInterval(() => { const n = now(); lagMax = Math.max(lagMax, n - lagAt - 250); lagAt = n; }, 250);
+ const H = { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest" };
+ const U = "https://kyfw.12306.cn/otn/", TM = {}, t0 = now(), lap = k => P("ms_" + k, now() - t0);
++const vlog = []; const visLog = () => { if (vlog.length < 40) vlog.push([now() - t0, document.visibilityState]); P("vis", vlog); }; document.addEventListener("visibilitychange", visLog); visLog();
+ const TOKRE = /globalRepeatSubmitToken\s*=\s*'([^']+)'/;
+ const post = async (p, o, x = {}) => {
+ const k = p.split("/").pop() + (x.tag || ""), m = f => { (TM[k] = TM[k] || {})[f] = now() - t0; out.timing = TM; }; let sig = x.sig, id; m("s");
+@@ -38,7 +39,10 @@
+ return { status: r.status, j, t };
+ } finally { clearTimeout(id); }
+ };
+-const sleep = ms => new Promise(r => setTimeout(r, ms));
++let TW = null; const twMap = new Map(); let twId = 0;
++if (C.TICK_WORKER) { try { const wu = URL.createObjectURL(new Blob(["onmessage=e=>{const d=e.data;setTimeout(()=>postMessage(d.id),d.ms)}"], { type: "text/javascript" })); TW = new Worker(wu); TW.onmessage = e => { const f = twMap.get(e.data); if (f) f(); }; TW.onerror = () => { TW = null; }; P("tickWorker", "on"); } catch (e) { TW = null; P("tickWorker", "off " + String(e).slice(0, 60)); } }
++const tmo = (f, ms) => { let d = 0; const go = () => { if (!d) { d = 1; clearTimeout(a); twMap.delete(id); f(); } }; const id = ++twId, a = setTimeout(go, ms); if (TW) { twMap.set(id, go); try { TW.postMessage({ id, ms }); } catch (e) {} } return () => { d = 1; clearTimeout(a); twMap.delete(id); }; };
++const sleep = ms => new Promise(r => tmo(r, ms));
+ const race = (pr, ms) => new Promise(res => { const id = setTimeout(() => res(null), ms); pr.then(x => { clearTimeout(id); res({ x }); }, e => { clearTimeout(id); res({ e }); }); });
+ const gmtDate = new Date(...C.DATE.split("-").map((v, i) => i == 1 ? v - 1 : +v)).toDateString() + " 00:00:00 GMT+0800 (China Standard Time)";
+ const todayBJ = new Date(now() + 288e5).toISOString().slice(0, 10);
+@@ -120,6 +124,7 @@
+ refresh();
+ let offLo = -Infinity, offHi = Infinity, offMs = 0, samples = 0;
+ const srvNow = () => now() + offMs;
++if (rel) for (const dt of [-60000, -10000, 0, 5000, 15000, 30000]) { const w = rel + dt - srvNow(); if (w > 0) tmo(() => P("cp" + dt, [document.visibilityState, lagMax, Math.round(srvNow() - rel - dt)]), w); }
+ const note = (t1, t2, resp) => {
+ try {
+ const s = Date.parse(resp.headers.get("date")); if (!(s > 0)) return;
+@@ -137,8 +142,8 @@
+ return null;
+ };
+ const findPick = async (ex, at) => {
+-const ST = { ok: 0, abort: 0, http: 0, bad: 0, nodata: 0, lat: [] }; let pick = null, polls = 0, inflight = 0, slow = 1, hardErr = 0, blocked = false, pickAt = 0, qerr = 0, wake = () => {}; const live = new Set();
+-const sleepW = ms => new Promise(r => { const id = setTimeout(r, ms); wake = () => { clearTimeout(id); r(); }; });
++const plog = []; const ST = { ok: 0, abort: 0, http: 0, bad: 0, nodata: 0, lat: [] }; let pick = null, polls = 0, inflight = 0, slow = 1, hardErr = 0, blocked = false, pickAt = 0, qerr = 0, wake = () => {}; const live = new Set();
++const sleepW = ms => new Promise(r => { const cancel = tmo(r, ms); wake = () => { cancel(); r(); }; });
+ const bump = s => { if (!pick) { P("queryErr", [++qerr, s]); slow = Math.min(8, slow * 2); } };
+ const fire = async () => {
+ polls++; inflight++;
+@@ -150,12 +155,12 @@
+ let q; try { q = await resp.json(); } catch (e) { if (!pick) ST.bad++; bump(String(e)); return; }
+ hardErr = 0; slow = Math.max(1, slow / 2);
+ if (pick) return;
+-ST.ok++; ST.lat.push(now() - t1);
++ST.ok++; ST.lat.push(now() - t1); if (plog.length < 90) plog.push([rel ? Math.round(t1 + offMs - rel) : t1 - t0, now() - t1]);
+ if (q && !(q.data && q.data.result)) { ST.nodata++; if (ST.nodata <= 3) P("noData" + at, [q.status, q.c_url || null, String(q.messages || "").slice(0, 60), now() - t0]);
+ if (q.status === false && typeof q.c_url === "string" && /^leftTicket\/query[A-Za-z]*$/.test(q.c_url) && q.c_url !== QPATH) { P("cUrl", [QPATH, q.c_url]); QPATH = q.c_url; } }
+ const f = scan(q || {}, ex);
+ if (f) { pick = f; pickAt = rel ? srvNow() - rel : 0; try { P("pickHdr" + at, [now() - t1, resp.headers.get("date"), resp.headers.get("age"), Math.round(offMs), offHi - offLo]); } catch (e) {} for (const a of live) a.abort(); wake(); }
+-} catch (e) { if (!pick) { if (e && e.name === "AbortError") ST.abort++; P("queryErr", [++qerr, String(e)]); } }
++} catch (e) { if (!pick) { if (e && e.name === "AbortError") { ST.abort++; if (plog.length < 90) plog.push([rel ? Math.round(t1 + offMs - rel) : t1 - t0, "abort"]); } P("queryErr", [++qerr, String(e)]); } }
+ finally { clearTimeout(tm); live.delete(ac); inflight--; }
+ };
+ if (!at && rel && rel - now() > -2000) {
+@@ -178,9 +183,11 @@
+ }
+ for (const a of live) a.abort();
+ const sl2 = ST.lat.slice().sort((a, b) => a - b); P("pollStats" + at, { polls, ok: ST.ok, abort: ST.abort, http: ST.http, bad: ST.bad, nodata: ST.nodata, latMin: sl2[0], latMed: sl2[sl2.length >> 1], latMax: sl2[sl2.length - 1], tmo: C.POLL_TMO_MS });
+-lap("pick" + at); P("pick" + at, pick ? [pick.f[3], pick.c, pick.f[31], pick.f[30], polls, rel ? Math.round(pickAt) : null, samples] : { none: 1, polls, blocked });
++P("pollLog" + at, plog); lap("pick" + at); P("pick" + at, pick ? [pick.f[3], pick.c, pick.f[31], pick.f[30], polls, rel ? Math.round(pickAt) : null, samples] : { none: 1, polls, blocked });
+ return pick;
+ };
++const seatInfo = async () => { try { const q = await post("queryOrder/queryMyOrderNoComplete", { _json_att: "" }, { ms: 4000, tag: "S" }); const l = (q.j && q.j.data && q.j.data.orderDBList) || [];
++P("seatInfo", l.map(o => ({ train: o.train_code_page || o.station_train_code || null, deadline: o.pay_limit_time || null, tickets: (o.tickets || []).map(t => [t.coach_name, t.seat_name, t.seat_type_name].filter(Boolean).join(" ")), keys: (o.tickets && o.tickets[0]) ? Object.keys(o.tickets[0]).slice(0, 40) : null }))); } catch (e) {} };
+ const book = async (pick, at) => {
+ const sc = C.SEAT[pick.c], key = pick.f[3] + pick.c;
+ const bail = (why, m, k, same) => { m = typeof m === "string" ? m : JSON.stringify(m || ""); k = k === undefined ? cls(m) : k; P("fail" + at, why + " " + m); return { retry: k < 2, ex: k || same ? null : key, same: same && k < 2 ? key : null, why: why + " " + m }; };
+@@ -238,10 +245,10 @@
+ P("checkOrderInfo" + at, [d.submitStatus, d.errMsg, d.canChooseSeats, d.ifShowPassCode]);
+ if (!d.submitStatus) { const cm1 = d.errMsg || (chk.j && chk.j.messages) || (chk.j ? "" : chk.t.slice(0, 80)); return bail("checkOrderInfo refused (sold out?)", cm1, undefined, !chk.j || !cm1 || /token|重复提交|重新|登录/i.test(JSON.stringify(cm1))); }
+ if (!C.DRY && !c0P) c0P = baseP.then(() => cst(""));
+-let cnt = await (cntP || qcCall());
++const parUsed = !!cntP; let cnt = await (cntP || qcCall());
+ // getQueueCount is a read-only query (creates no order): on a transient busy reply or no reply, wait and ask again on the same token.
+ // With PAR_QC the first call may have raced checkOrderInfo; this retry runs after checkOrderInfo has returned (serialised).
+-for (let qa = 0; qa < C.QC_BUSY_RETRIES && (!cnt || (cnt.j && !cnt.j.status && cls(JSON.stringify(cnt.j.messages || "")) === 1)); qa++) {
++for (let qa = 0; qa < C.QC_BUSY_RETRIES + (parUsed ? 1 : 0) && (!cnt || (cnt.j && !cnt.j.status && (cls(JSON.stringify(cnt.j.messages || "")) === 1 || (parUsed && !qa)))); qa++) {
+ P("qcRetry" + at + "_" + qa, [cnt ? cnt.j.messages : "no reply", now() - t0]); await sleep(C.QC_BUSY_MS); cnt = await qcCall();
+ }
+ lap("getQueueCount" + at);
+@@ -277,21 +284,21 @@
+ if (wd.waitTime === -1) { if (!firstNo) firstNo = now(); if (++noOrder >= 2 && now() - firstNo >= 2500) break; }
+ if (wd.waitTime === -2 || wd.waitTime === -3) break;
+ }
+-if (cfail) { P("queueFail" + at, cfail); const so = /票|sold|不足/.test(cfail); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + cfail }; }
+-if (gotOrd && !gotId) { P("done", "order found in My Orders (no orderId via wait API); order UNPAID: pay it yourself"); return {}; }
+-if (gotId) { P("orderId", gotId); P("note", "order UNPAID: pay it yourself in 12306 My Orders"); P("done", true); return {}; }
++if (cfail) { P("queueFail" + at, cfail); const so = /票|sold|不足/.test(cfail); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + cfail }; }
++if (gotOrd && !gotId) { await seatInfo(); P("done", "order found in My Orders (no orderId via wait API); order UNPAID: pay it yourself"); return {}; }
++if (gotId) { await seatInfo(); P("orderId", gotId); P("note", "order UNPAID: pay it yourself in 12306 My Orders"); P("done", true); return {}; }
+ let fin = await cst(cm0); const tp = now(); P("pendingWatch", fin ? fin.k : "null");
+ while (fin && fin.k === "pending" && now() - tp < 45000) { await sleep(1000); fin = await cst(cm0) || fin; }
+-if (fin && fin.k === "order") { P("done", "order found in My Orders; order UNPAID: pay it yourself"); return {}; }
+-if (fin && fin.k === "fail") { P("queueFail" + at, fin.m); const so = /票|sold|不足/.test(fin.m); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + fin.m }; }
++if (fin && fin.k === "order") { await seatInfo(); P("done", "order found in My Orders; order UNPAID: pay it yourself"); return {}; }
++if (fin && fin.k === "fail") { P("queueFail" + at, fin.m); const so = /票|sold|不足/.test(fin.m); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + fin.m }; }
+ if (fin && fin.k === "pending") { P("done", "queue STILL PROCESSING after 45 s extra watch; no retry (duplicate risk). CHECK 12306 My Orders NOW"); return {}; }
+ const ex = await newOrder(C.FINAL_CHK_MS);
+ if (ex === false) { let cf2 = null; try { const q = await post("queryOrder/queryMyOrderNoComplete", { _json_att: "" }, { ms: C.FINAL_CHK_MS, tag: "F" + at }); const cc = q.j && q.j.data && q.j.data.orderCacheDTO; if (cc && cc.status === 3) cf2 = (cc.message && cc.message.message) || "queue failed"; } catch (e) {}
+-if (cf2) { P("queueFail" + at, cf2); const so = /票|sold|不足/.test(cf2); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + cf2 }; } }
++if (cf2) { P("queueFail" + at, cf2); const so = /票|sold|不足/.test(cf2); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + cf2 }; } }
+ P("done", (okc ? "confirm accepted, no orderId (waitTime " + lastWt + ")" : "confirm reply NOT a clean success" + (wmsg ? " (" + wmsg + ")" : "")) + "; " + ordTxt(ex) + ". CHECK 12306 My Orders NOW (not resent)");
+ return {};
+ };
+-const bad = [], sameN = {}; let last = "", gateP = null;
++const bad = [], sameN = {}, soldN = {}; let last = "", gateP = null;
+ const gateOk = async () => { if (!gateP) return true; const ex = await gateP; gateP = null; if (ex !== false) { P("done", "after '" + last + "' " + ordTxt(ex) + ": CHECK 12306 My Orders; not retrying"); return false; } return true; };
+ for (let at = 0; at < C.ATTEMPTS; at++) {
+ const pick = await findPick(bad, at);
+@@ -303,13 +310,15 @@
+ if (at + 1 >= C.ATTEMPTS) { P("done", "nothing booked after " + (at + 1) + " attempts: " + last); break; }
+ if (C.PAR_GATE) gateP = newOrder(C.FINAL_CHK_MS); else { const ex = await newOrder(C.FINAL_CHK_MS); if (ex !== false) { P("done", "after '" + last + "' " + ordTxt(ex) + ": CHECK 12306 My Orders; not retrying"); break; } }
+ if (r.same) { sameN[r.same] = (sameN[r.same] || 0) + 1; if (sameN[r.same] > C.SAME_RETRIES) bad.push(r.same); } else if (r.ex) bad.push(r.ex);
++if (r.sold) { soldN[r.sold] = (soldN[r.sold] || 0) + 1; if (soldN[r.sold] > C.SOLD_RETRIES) bad.push(r.sold); }
+ P("retrying", [at + 1, bad, sameN]);
+ }
+ } catch (e) { P("error", String(e)); if (!out.done) P("done", e && e.ord ? e.message : confSent ? "ERROR after confirm sent: CHECK 12306 My Orders (" + e + ")" : "error before confirm: " + e); }
+ finally {
+ if (!out.done) P("done", confSent ? "ended without result AFTER confirm sent: CHECK 12306 My Orders" : "ended, nothing booked");
+ const sp = {}; for (const k in TM) if (TM[k].r - TM[k].s >= 2500) sp[k] = TM[k].r - TM[k].s;
+-P("spikes", sp); clearInterval(lagId); P("lagMaxMs", lagMax); window.__running = false;
++try { const rs = performance.getEntriesByType("resource").filter(e => e.name.indexOf("/otn/") >= 0), pr = {}; rs.forEach(e => { const k = e.nextHopProtocol || "?"; pr[k] = (pr[k] || 0) + 1; }); const qd = rs.map(e => Math.round(e.requestStart - e.startTime)).filter(v => v > 0).sort((a, b) => b - a); P("net", { proto: pr, n: rs.length, queuedTop3Ms: qd.slice(0, 3) }); } catch (e) {}
++P("spikes", sp); clearInterval(lagId); P("lagMaxMs", lagMax); if (TW) { try { TW.terminate(); } catch (e) {} } window.__running = false;
+ }
+ })();
+ "started"
+--- v8/leg2_C441.js	2026-12-08 15:26:15.361081322 +0700
++++ leg2_C441_v9b.js	2026-12-11 15:31:28.414305662 +0700
+@@ -11,7 +11,7 @@
+ SEAT: { first: "M", second: "O" }, CHOOSE: { first: "1A1C", second: "1D1F" },
+ POLL_MAX_MS: 90000, POLL_TMO_MS: 6000, POLL_TAIL_AFTER_MS: 45000, POLL_TAIL_STAGGER_MS: 500, PRE_MS: 20000, PRE_STEP_MS: 1300, BLOCK_PAUSE_MS: 3000, BLOCK_MAX: 5, BASE_LATE_TRIES: 6, BASE_LATE_MS: 700, PP_RETRY_MS: 20000, LEAD_MS: 300, WARM_MS: 2500, STAGGER_MS: 150, MAX_INFLIGHT: 4, SLOW_AFTER_MS: 8000, SLOW_STAGGER_MS: 400,
+ WAIT_FIRST_MS: 250, WAIT_MS: 500, WAIT_CALL_MS: 3000, WAIT_MAX_MS: 60000, CACHE_REFRESH_MS: 120000, CACHE_MAX_MS: 240000,
+-MODE: "nopp", PAR_QC: 0, SUB_HEDGE_MS: 0, INIT_HEDGE_MS: 0, QC_BUSY_RETRIES: 2, QC_BUSY_MS: 400, SUB_BUSY_RETRIES: 1, SUB_BUSY_MS: 300, CST_MS: 1500, PAR_GATE: 1, EARLY_C0: 1, HEDGE_MS: 1800, PP_MAX_MS: 8000, QC_MAX_MS: 8000,
++MODE: "nopp", PAR_QC: 1, TICK_WORKER: 1, SOLD_RETRIES: 1, SUB_HEDGE_MS: 0, INIT_HEDGE_MS: 0, QC_BUSY_RETRIES: 2, QC_BUSY_MS: 400, SUB_BUSY_RETRIES: 1, SUB_BUSY_MS: 300, CST_MS: 1500, PAR_GATE: 1, EARLY_C0: 1, HEDGE_MS: 1800, PP_MAX_MS: 8000, QC_MAX_MS: 8000,
+ SOFT_MS: 4000, HARD_MS: 11000, CONF_HARD_MS: 15000, ORDER_CHK_MS: 3000, FINAL_CHK_MS: 8000, INIT_MAX_MS: 12000, INIT_FIRST_MS: 7000, ATTEMPTS: 5, SAME_RETRIES: 2, DRY: true
+ }, TASK);
+ const CK = "API_CONF_" + C.DATE + C.FROM[0] + C.TO[0], prev = +SS.getItem(CK) || 0;
+@@ -23,6 +23,7 @@
+ let lagMax = 0, lagAt = now(); const lagId = setInterval(() => { const n = now(); lagMax = Math.max(lagMax, n - lagAt - 250); lagAt = n; }, 250);
+ const H = { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest" };
+ const U = "https://kyfw.12306.cn/otn/", TM = {}, t0 = now(), lap = k => P("ms_" + k, now() - t0);
++const vlog = []; const visLog = () => { if (vlog.length < 40) vlog.push([now() - t0, document.visibilityState]); P("vis", vlog); }; document.addEventListener("visibilitychange", visLog); visLog();
+ const TOKRE = /globalRepeatSubmitToken\s*=\s*'([^']+)'/;
+ const post = async (p, o, x = {}) => {
+ const k = p.split("/").pop() + (x.tag || ""), m = f => { (TM[k] = TM[k] || {})[f] = now() - t0; out.timing = TM; }; let sig = x.sig, id; m("s");
+@@ -38,7 +39,10 @@
+ return { status: r.status, j, t };
+ } finally { clearTimeout(id); }
+ };
+-const sleep = ms => new Promise(r => setTimeout(r, ms));
++let TW = null; const twMap = new Map(); let twId = 0;
++if (C.TICK_WORKER) { try { const wu = URL.createObjectURL(new Blob(["onmessage=e=>{const d=e.data;setTimeout(()=>postMessage(d.id),d.ms)}"], { type: "text/javascript" })); TW = new Worker(wu); TW.onmessage = e => { const f = twMap.get(e.data); if (f) f(); }; TW.onerror = () => { TW = null; }; P("tickWorker", "on"); } catch (e) { TW = null; P("tickWorker", "off " + String(e).slice(0, 60)); } }
++const tmo = (f, ms) => { let d = 0; const go = () => { if (!d) { d = 1; clearTimeout(a); twMap.delete(id); f(); } }; const id = ++twId, a = setTimeout(go, ms); if (TW) { twMap.set(id, go); try { TW.postMessage({ id, ms }); } catch (e) {} } return () => { d = 1; clearTimeout(a); twMap.delete(id); }; };
++const sleep = ms => new Promise(r => tmo(r, ms));
+ const race = (pr, ms) => new Promise(res => { const id = setTimeout(() => res(null), ms); pr.then(x => { clearTimeout(id); res({ x }); }, e => { clearTimeout(id); res({ e }); }); });
+ const gmtDate = new Date(...C.DATE.split("-").map((v, i) => i == 1 ? v - 1 : +v)).toDateString() + " 00:00:00 GMT+0800 (China Standard Time)";
+ const todayBJ = new Date(now() + 288e5).toISOString().slice(0, 10);
+@@ -120,6 +124,7 @@
+ refresh();
+ let offLo = -Infinity, offHi = Infinity, offMs = 0, samples = 0;
+ const srvNow = () => now() + offMs;
++if (rel) for (const dt of [-60000, -10000, 0, 5000, 15000, 30000]) { const w = rel + dt - srvNow(); if (w > 0) tmo(() => P("cp" + dt, [document.visibilityState, lagMax, Math.round(srvNow() - rel - dt)]), w); }
+ const note = (t1, t2, resp) => {
+ try {
+ const s = Date.parse(resp.headers.get("date")); if (!(s > 0)) return;
+@@ -137,8 +142,8 @@
+ return null;
+ };
+ const findPick = async (ex, at) => {
+-const ST = { ok: 0, abort: 0, http: 0, bad: 0, nodata: 0, lat: [] }; let pick = null, polls = 0, inflight = 0, slow = 1, hardErr = 0, blocked = false, pickAt = 0, qerr = 0, wake = () => {}; const live = new Set();
+-const sleepW = ms => new Promise(r => { const id = setTimeout(r, ms); wake = () => { clearTimeout(id); r(); }; });
++const plog = []; const ST = { ok: 0, abort: 0, http: 0, bad: 0, nodata: 0, lat: [] }; let pick = null, polls = 0, inflight = 0, slow = 1, hardErr = 0, blocked = false, pickAt = 0, qerr = 0, wake = () => {}; const live = new Set();
++const sleepW = ms => new Promise(r => { const cancel = tmo(r, ms); wake = () => { cancel(); r(); }; });
+ const bump = s => { if (!pick) { P("queryErr", [++qerr, s]); slow = Math.min(8, slow * 2); } };
+ const fire = async () => {
+ polls++; inflight++;
+@@ -150,12 +155,12 @@
+ let q; try { q = await resp.json(); } catch (e) { if (!pick) ST.bad++; bump(String(e)); return; }
+ hardErr = 0; slow = Math.max(1, slow / 2);
+ if (pick) return;
+-ST.ok++; ST.lat.push(now() - t1);
++ST.ok++; ST.lat.push(now() - t1); if (plog.length < 90) plog.push([rel ? Math.round(t1 + offMs - rel) : t1 - t0, now() - t1]);
+ if (q && !(q.data && q.data.result)) { ST.nodata++; if (ST.nodata <= 3) P("noData" + at, [q.status, q.c_url || null, String(q.messages || "").slice(0, 60), now() - t0]);
+ if (q.status === false && typeof q.c_url === "string" && /^leftTicket\/query[A-Za-z]*$/.test(q.c_url) && q.c_url !== QPATH) { P("cUrl", [QPATH, q.c_url]); QPATH = q.c_url; } }
+ const f = scan(q || {}, ex);
+ if (f) { pick = f; pickAt = rel ? srvNow() - rel : 0; try { P("pickHdr" + at, [now() - t1, resp.headers.get("date"), resp.headers.get("age"), Math.round(offMs), offHi - offLo]); } catch (e) {} for (const a of live) a.abort(); wake(); }
+-} catch (e) { if (!pick) { if (e && e.name === "AbortError") ST.abort++; P("queryErr", [++qerr, String(e)]); } }
++} catch (e) { if (!pick) { if (e && e.name === "AbortError") { ST.abort++; if (plog.length < 90) plog.push([rel ? Math.round(t1 + offMs - rel) : t1 - t0, "abort"]); } P("queryErr", [++qerr, String(e)]); } }
+ finally { clearTimeout(tm); live.delete(ac); inflight--; }
+ };
+ if (!at && rel && rel - now() > -2000) {
+@@ -178,9 +183,11 @@
+ }
+ for (const a of live) a.abort();
+ const sl2 = ST.lat.slice().sort((a, b) => a - b); P("pollStats" + at, { polls, ok: ST.ok, abort: ST.abort, http: ST.http, bad: ST.bad, nodata: ST.nodata, latMin: sl2[0], latMed: sl2[sl2.length >> 1], latMax: sl2[sl2.length - 1], tmo: C.POLL_TMO_MS });
+-lap("pick" + at); P("pick" + at, pick ? [pick.f[3], pick.c, pick.f[31], pick.f[30], polls, rel ? Math.round(pickAt) : null, samples] : { none: 1, polls, blocked });
++P("pollLog" + at, plog); lap("pick" + at); P("pick" + at, pick ? [pick.f[3], pick.c, pick.f[31], pick.f[30], polls, rel ? Math.round(pickAt) : null, samples] : { none: 1, polls, blocked });
+ return pick;
+ };
++const seatInfo = async () => { try { const q = await post("queryOrder/queryMyOrderNoComplete", { _json_att: "" }, { ms: 4000, tag: "S" }); const l = (q.j && q.j.data && q.j.data.orderDBList) || [];
++P("seatInfo", l.map(o => ({ train: o.train_code_page || o.station_train_code || null, deadline: o.pay_limit_time || null, tickets: (o.tickets || []).map(t => [t.coach_name, t.seat_name, t.seat_type_name].filter(Boolean).join(" ")), keys: (o.tickets && o.tickets[0]) ? Object.keys(o.tickets[0]).slice(0, 40) : null }))); } catch (e) {} };
+ const book = async (pick, at) => {
+ const sc = C.SEAT[pick.c], key = pick.f[3] + pick.c;
+ const bail = (why, m, k, same) => { m = typeof m === "string" ? m : JSON.stringify(m || ""); k = k === undefined ? cls(m) : k; P("fail" + at, why + " " + m); return { retry: k < 2, ex: k || same ? null : key, same: same && k < 2 ? key : null, why: why + " " + m }; };
+@@ -238,10 +245,10 @@
+ P("checkOrderInfo" + at, [d.submitStatus, d.errMsg, d.canChooseSeats, d.ifShowPassCode]);
+ if (!d.submitStatus) { const cm1 = d.errMsg || (chk.j && chk.j.messages) || (chk.j ? "" : chk.t.slice(0, 80)); return bail("checkOrderInfo refused (sold out?)", cm1, undefined, !chk.j || !cm1 || /token|重复提交|重新|登录/i.test(JSON.stringify(cm1))); }
+ if (!C.DRY && !c0P) c0P = baseP.then(() => cst(""));
+-let cnt = await (cntP || qcCall());
++const parUsed = !!cntP; let cnt = await (cntP || qcCall());
+ // getQueueCount is a read-only query (creates no order): on a transient busy reply or no reply, wait and ask again on the same token.
+ // With PAR_QC the first call may have raced checkOrderInfo; this retry runs after checkOrderInfo has returned (serialised).
+-for (let qa = 0; qa < C.QC_BUSY_RETRIES && (!cnt || (cnt.j && !cnt.j.status && cls(JSON.stringify(cnt.j.messages || "")) === 1)); qa++) {
++for (let qa = 0; qa < C.QC_BUSY_RETRIES + (parUsed ? 1 : 0) && (!cnt || (cnt.j && !cnt.j.status && (cls(JSON.stringify(cnt.j.messages || "")) === 1 || (parUsed && !qa)))); qa++) {
+ P("qcRetry" + at + "_" + qa, [cnt ? cnt.j.messages : "no reply", now() - t0]); await sleep(C.QC_BUSY_MS); cnt = await qcCall();
+ }
+ lap("getQueueCount" + at);
+@@ -277,21 +284,21 @@
+ if (wd.waitTime === -1) { if (!firstNo) firstNo = now(); if (++noOrder >= 2 && now() - firstNo >= 2500) break; }
+ if (wd.waitTime === -2 || wd.waitTime === -3) break;
+ }
+-if (cfail) { P("queueFail" + at, cfail); const so = /票|sold|不足/.test(cfail); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + cfail }; }
+-if (gotOrd && !gotId) { P("done", "order found in My Orders (no orderId via wait API); order UNPAID: pay it yourself"); return {}; }
+-if (gotId) { P("orderId", gotId); P("note", "order UNPAID: pay it yourself in 12306 My Orders"); P("done", true); return {}; }
++if (cfail) { P("queueFail" + at, cfail); const so = /票|sold|不足/.test(cfail); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + cfail }; }
++if (gotOrd && !gotId) { await seatInfo(); P("done", "order found in My Orders (no orderId via wait API); order UNPAID: pay it yourself"); return {}; }
++if (gotId) { await seatInfo(); P("orderId", gotId); P("note", "order UNPAID: pay it yourself in 12306 My Orders"); P("done", true); return {}; }
+ let fin = await cst(cm0); const tp = now(); P("pendingWatch", fin ? fin.k : "null");
+ while (fin && fin.k === "pending" && now() - tp < 45000) { await sleep(1000); fin = await cst(cm0) || fin; }
+-if (fin && fin.k === "order") { P("done", "order found in My Orders; order UNPAID: pay it yourself"); return {}; }
+-if (fin && fin.k === "fail") { P("queueFail" + at, fin.m); const so = /票|sold|不足/.test(fin.m); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + fin.m }; }
++if (fin && fin.k === "order") { await seatInfo(); P("done", "order found in My Orders; order UNPAID: pay it yourself"); return {}; }
++if (fin && fin.k === "fail") { P("queueFail" + at, fin.m); const so = /票|sold|不足/.test(fin.m); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + fin.m }; }
+ if (fin && fin.k === "pending") { P("done", "queue STILL PROCESSING after 45 s extra watch; no retry (duplicate risk). CHECK 12306 My Orders NOW"); return {}; }
+ const ex = await newOrder(C.FINAL_CHK_MS);
+ if (ex === false) { let cf2 = null; try { const q = await post("queryOrder/queryMyOrderNoComplete", { _json_att: "" }, { ms: C.FINAL_CHK_MS, tag: "F" + at }); const cc = q.j && q.j.data && q.j.data.orderCacheDTO; if (cc && cc.status === 3) cf2 = (cc.message && cc.message.message) || "queue failed"; } catch (e) {}
+-if (cf2) { P("queueFail" + at, cf2); const so = /票|sold|不足/.test(cf2); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + cf2 }; } }
++if (cf2) { P("queueFail" + at, cf2); const so = /票|sold|不足/.test(cf2); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + cf2 }; } }
+ P("done", (okc ? "confirm accepted, no orderId (waitTime " + lastWt + ")" : "confirm reply NOT a clean success" + (wmsg ? " (" + wmsg + ")" : "")) + "; " + ordTxt(ex) + ". CHECK 12306 My Orders NOW (not resent)");
+ return {};
+ };
+-const bad = [], sameN = {}; let last = "", gateP = null;
++const bad = [], sameN = {}, soldN = {}; let last = "", gateP = null;
+ const gateOk = async () => { if (!gateP) return true; const ex = await gateP; gateP = null; if (ex !== false) { P("done", "after '" + last + "' " + ordTxt(ex) + ": CHECK 12306 My Orders; not retrying"); return false; } return true; };
+ for (let at = 0; at < C.ATTEMPTS; at++) {
+ const pick = await findPick(bad, at);
+@@ -303,13 +310,15 @@
+ if (at + 1 >= C.ATTEMPTS) { P("done", "nothing booked after " + (at + 1) + " attempts: " + last); break; }
+ if (C.PAR_GATE) gateP = newOrder(C.FINAL_CHK_MS); else { const ex = await newOrder(C.FINAL_CHK_MS); if (ex !== false) { P("done", "after '" + last + "' " + ordTxt(ex) + ": CHECK 12306 My Orders; not retrying"); break; } }
+ if (r.same) { sameN[r.same] = (sameN[r.same] || 0) + 1; if (sameN[r.same] > C.SAME_RETRIES) bad.push(r.same); } else if (r.ex) bad.push(r.ex);
++if (r.sold) { soldN[r.sold] = (soldN[r.sold] || 0) + 1; if (soldN[r.sold] > C.SOLD_RETRIES) bad.push(r.sold); }
+ P("retrying", [at + 1, bad, sameN]);
+ }
+ } catch (e) { P("error", String(e)); if (!out.done) P("done", e && e.ord ? e.message : confSent ? "ERROR after confirm sent: CHECK 12306 My Orders (" + e + ")" : "error before confirm: " + e); }
+ finally {
+ if (!out.done) P("done", confSent ? "ended without result AFTER confirm sent: CHECK 12306 My Orders" : "ended, nothing booked");
+ const sp = {}; for (const k in TM) if (TM[k].r - TM[k].s >= 2500) sp[k] = TM[k].r - TM[k].s;
+-P("spikes", sp); clearInterval(lagId); P("lagMaxMs", lagMax); window.__running = false;
++try { const rs = performance.getEntriesByType("resource").filter(e => e.name.indexOf("/otn/") >= 0), pr = {}; rs.forEach(e => { const k = e.nextHopProtocol || "?"; pr[k] = (pr[k] || 0) + 1; }); const qd = rs.map(e => Math.round(e.requestStart - e.startTime)).filter(v => v > 0).sort((a, b) => b - a); P("net", { proto: pr, n: rs.length, queuedTop3Ms: qd.slice(0, 3) }); } catch (e) {}
++P("spikes", sp); clearInterval(lagId); P("lagMaxMs", lagMax); if (TW) { try { TW.terminate(); } catch (e) {} } window.__running = false;
+ }
+ })();
+ "started"
+--- v8/leg3_C88.js	2026-12-08 15:26:15.361713426 +0700
++++ leg3_C88_v9b.js	2026-12-11 15:31:28.415472763 +0700
+@@ -11,7 +11,7 @@
+ SEAT: { first: "M", second: "O" }, CHOOSE: { first: "1A1C", second: "1D1F" },
+ POLL_MAX_MS: 90000, POLL_TMO_MS: 6000, POLL_TAIL_AFTER_MS: 45000, POLL_TAIL_STAGGER_MS: 500, PRE_MS: 20000, PRE_STEP_MS: 1300, BLOCK_PAUSE_MS: 3000, BLOCK_MAX: 5, BASE_LATE_TRIES: 6, BASE_LATE_MS: 700, PP_RETRY_MS: 20000, LEAD_MS: 300, WARM_MS: 2500, STAGGER_MS: 150, MAX_INFLIGHT: 4, SLOW_AFTER_MS: 8000, SLOW_STAGGER_MS: 400,
+ WAIT_FIRST_MS: 250, WAIT_MS: 500, WAIT_CALL_MS: 3000, WAIT_MAX_MS: 60000, CACHE_REFRESH_MS: 120000, CACHE_MAX_MS: 240000,
+-MODE: "nopp", PAR_QC: 0, SUB_HEDGE_MS: 0, INIT_HEDGE_MS: 0, QC_BUSY_RETRIES: 2, QC_BUSY_MS: 400, SUB_BUSY_RETRIES: 1, SUB_BUSY_MS: 300, CST_MS: 1500, PAR_GATE: 1, EARLY_C0: 1, HEDGE_MS: 1800, PP_MAX_MS: 8000, QC_MAX_MS: 8000,
++MODE: "nopp", PAR_QC: 1, TICK_WORKER: 1, SOLD_RETRIES: 1, SUB_HEDGE_MS: 0, INIT_HEDGE_MS: 0, QC_BUSY_RETRIES: 2, QC_BUSY_MS: 400, SUB_BUSY_RETRIES: 1, SUB_BUSY_MS: 300, CST_MS: 1500, PAR_GATE: 1, EARLY_C0: 1, HEDGE_MS: 1800, PP_MAX_MS: 8000, QC_MAX_MS: 8000,
+ SOFT_MS: 4000, HARD_MS: 11000, CONF_HARD_MS: 15000, ORDER_CHK_MS: 3000, FINAL_CHK_MS: 8000, INIT_MAX_MS: 12000, INIT_FIRST_MS: 7000, ATTEMPTS: 5, SAME_RETRIES: 2, DRY: true
+ }, TASK);
+ const CK = "API_CONF_" + C.DATE + C.FROM[0] + C.TO[0], prev = +SS.getItem(CK) || 0;
+@@ -23,6 +23,7 @@
+ let lagMax = 0, lagAt = now(); const lagId = setInterval(() => { const n = now(); lagMax = Math.max(lagMax, n - lagAt - 250); lagAt = n; }, 250);
+ const H = { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest" };
+ const U = "https://kyfw.12306.cn/otn/", TM = {}, t0 = now(), lap = k => P("ms_" + k, now() - t0);
++const vlog = []; const visLog = () => { if (vlog.length < 40) vlog.push([now() - t0, document.visibilityState]); P("vis", vlog); }; document.addEventListener("visibilitychange", visLog); visLog();
+ const TOKRE = /globalRepeatSubmitToken\s*=\s*'([^']+)'/;
+ const post = async (p, o, x = {}) => {
+ const k = p.split("/").pop() + (x.tag || ""), m = f => { (TM[k] = TM[k] || {})[f] = now() - t0; out.timing = TM; }; let sig = x.sig, id; m("s");
+@@ -38,7 +39,10 @@
+ return { status: r.status, j, t };
+ } finally { clearTimeout(id); }
+ };
+-const sleep = ms => new Promise(r => setTimeout(r, ms));
++let TW = null; const twMap = new Map(); let twId = 0;
++if (C.TICK_WORKER) { try { const wu = URL.createObjectURL(new Blob(["onmessage=e=>{const d=e.data;setTimeout(()=>postMessage(d.id),d.ms)}"], { type: "text/javascript" })); TW = new Worker(wu); TW.onmessage = e => { const f = twMap.get(e.data); if (f) f(); }; TW.onerror = () => { TW = null; }; P("tickWorker", "on"); } catch (e) { TW = null; P("tickWorker", "off " + String(e).slice(0, 60)); } }
++const tmo = (f, ms) => { let d = 0; const go = () => { if (!d) { d = 1; clearTimeout(a); twMap.delete(id); f(); } }; const id = ++twId, a = setTimeout(go, ms); if (TW) { twMap.set(id, go); try { TW.postMessage({ id, ms }); } catch (e) {} } return () => { d = 1; clearTimeout(a); twMap.delete(id); }; };
++const sleep = ms => new Promise(r => tmo(r, ms));
+ const race = (pr, ms) => new Promise(res => { const id = setTimeout(() => res(null), ms); pr.then(x => { clearTimeout(id); res({ x }); }, e => { clearTimeout(id); res({ e }); }); });
+ const gmtDate = new Date(...C.DATE.split("-").map((v, i) => i == 1 ? v - 1 : +v)).toDateString() + " 00:00:00 GMT+0800 (China Standard Time)";
+ const todayBJ = new Date(now() + 288e5).toISOString().slice(0, 10);
+@@ -120,6 +124,7 @@
+ refresh();
+ let offLo = -Infinity, offHi = Infinity, offMs = 0, samples = 0;
+ const srvNow = () => now() + offMs;
++if (rel) for (const dt of [-60000, -10000, 0, 5000, 15000, 30000]) { const w = rel + dt - srvNow(); if (w > 0) tmo(() => P("cp" + dt, [document.visibilityState, lagMax, Math.round(srvNow() - rel - dt)]), w); }
+ const note = (t1, t2, resp) => {
+ try {
+ const s = Date.parse(resp.headers.get("date")); if (!(s > 0)) return;
+@@ -137,8 +142,8 @@
+ return null;
+ };
+ const findPick = async (ex, at) => {
+-const ST = { ok: 0, abort: 0, http: 0, bad: 0, nodata: 0, lat: [] }; let pick = null, polls = 0, inflight = 0, slow = 1, hardErr = 0, blocked = false, pickAt = 0, qerr = 0, wake = () => {}; const live = new Set();
+-const sleepW = ms => new Promise(r => { const id = setTimeout(r, ms); wake = () => { clearTimeout(id); r(); }; });
++const plog = []; const ST = { ok: 0, abort: 0, http: 0, bad: 0, nodata: 0, lat: [] }; let pick = null, polls = 0, inflight = 0, slow = 1, hardErr = 0, blocked = false, pickAt = 0, qerr = 0, wake = () => {}; const live = new Set();
++const sleepW = ms => new Promise(r => { const cancel = tmo(r, ms); wake = () => { cancel(); r(); }; });
+ const bump = s => { if (!pick) { P("queryErr", [++qerr, s]); slow = Math.min(8, slow * 2); } };
+ const fire = async () => {
+ polls++; inflight++;
+@@ -150,12 +155,12 @@
+ let q; try { q = await resp.json(); } catch (e) { if (!pick) ST.bad++; bump(String(e)); return; }
+ hardErr = 0; slow = Math.max(1, slow / 2);
+ if (pick) return;
+-ST.ok++; ST.lat.push(now() - t1);
++ST.ok++; ST.lat.push(now() - t1); if (plog.length < 90) plog.push([rel ? Math.round(t1 + offMs - rel) : t1 - t0, now() - t1]);
+ if (q && !(q.data && q.data.result)) { ST.nodata++; if (ST.nodata <= 3) P("noData" + at, [q.status, q.c_url || null, String(q.messages || "").slice(0, 60), now() - t0]);
+ if (q.status === false && typeof q.c_url === "string" && /^leftTicket\/query[A-Za-z]*$/.test(q.c_url) && q.c_url !== QPATH) { P("cUrl", [QPATH, q.c_url]); QPATH = q.c_url; } }
+ const f = scan(q || {}, ex);
+ if (f) { pick = f; pickAt = rel ? srvNow() - rel : 0; try { P("pickHdr" + at, [now() - t1, resp.headers.get("date"), resp.headers.get("age"), Math.round(offMs), offHi - offLo]); } catch (e) {} for (const a of live) a.abort(); wake(); }
+-} catch (e) { if (!pick) { if (e && e.name === "AbortError") ST.abort++; P("queryErr", [++qerr, String(e)]); } }
++} catch (e) { if (!pick) { if (e && e.name === "AbortError") { ST.abort++; if (plog.length < 90) plog.push([rel ? Math.round(t1 + offMs - rel) : t1 - t0, "abort"]); } P("queryErr", [++qerr, String(e)]); } }
+ finally { clearTimeout(tm); live.delete(ac); inflight--; }
+ };
+ if (!at && rel && rel - now() > -2000) {
+@@ -178,9 +183,11 @@
+ }
+ for (const a of live) a.abort();
+ const sl2 = ST.lat.slice().sort((a, b) => a - b); P("pollStats" + at, { polls, ok: ST.ok, abort: ST.abort, http: ST.http, bad: ST.bad, nodata: ST.nodata, latMin: sl2[0], latMed: sl2[sl2.length >> 1], latMax: sl2[sl2.length - 1], tmo: C.POLL_TMO_MS });
+-lap("pick" + at); P("pick" + at, pick ? [pick.f[3], pick.c, pick.f[31], pick.f[30], polls, rel ? Math.round(pickAt) : null, samples] : { none: 1, polls, blocked });
++P("pollLog" + at, plog); lap("pick" + at); P("pick" + at, pick ? [pick.f[3], pick.c, pick.f[31], pick.f[30], polls, rel ? Math.round(pickAt) : null, samples] : { none: 1, polls, blocked });
+ return pick;
+ };
++const seatInfo = async () => { try { const q = await post("queryOrder/queryMyOrderNoComplete", { _json_att: "" }, { ms: 4000, tag: "S" }); const l = (q.j && q.j.data && q.j.data.orderDBList) || [];
++P("seatInfo", l.map(o => ({ train: o.train_code_page || o.station_train_code || null, deadline: o.pay_limit_time || null, tickets: (o.tickets || []).map(t => [t.coach_name, t.seat_name, t.seat_type_name].filter(Boolean).join(" ")), keys: (o.tickets && o.tickets[0]) ? Object.keys(o.tickets[0]).slice(0, 40) : null }))); } catch (e) {} };
+ const book = async (pick, at) => {
+ const sc = C.SEAT[pick.c], key = pick.f[3] + pick.c;
+ const bail = (why, m, k, same) => { m = typeof m === "string" ? m : JSON.stringify(m || ""); k = k === undefined ? cls(m) : k; P("fail" + at, why + " " + m); return { retry: k < 2, ex: k || same ? null : key, same: same && k < 2 ? key : null, why: why + " " + m }; };
+@@ -238,10 +245,10 @@
+ P("checkOrderInfo" + at, [d.submitStatus, d.errMsg, d.canChooseSeats, d.ifShowPassCode]);
+ if (!d.submitStatus) { const cm1 = d.errMsg || (chk.j && chk.j.messages) || (chk.j ? "" : chk.t.slice(0, 80)); return bail("checkOrderInfo refused (sold out?)", cm1, undefined, !chk.j || !cm1 || /token|重复提交|重新|登录/i.test(JSON.stringify(cm1))); }
+ if (!C.DRY && !c0P) c0P = baseP.then(() => cst(""));
+-let cnt = await (cntP || qcCall());
++const parUsed = !!cntP; let cnt = await (cntP || qcCall());
+ // getQueueCount is a read-only query (creates no order): on a transient busy reply or no reply, wait and ask again on the same token.
+ // With PAR_QC the first call may have raced checkOrderInfo; this retry runs after checkOrderInfo has returned (serialised).
+-for (let qa = 0; qa < C.QC_BUSY_RETRIES && (!cnt || (cnt.j && !cnt.j.status && cls(JSON.stringify(cnt.j.messages || "")) === 1)); qa++) {
++for (let qa = 0; qa < C.QC_BUSY_RETRIES + (parUsed ? 1 : 0) && (!cnt || (cnt.j && !cnt.j.status && (cls(JSON.stringify(cnt.j.messages || "")) === 1 || (parUsed && !qa)))); qa++) {
+ P("qcRetry" + at + "_" + qa, [cnt ? cnt.j.messages : "no reply", now() - t0]); await sleep(C.QC_BUSY_MS); cnt = await qcCall();
+ }
+ lap("getQueueCount" + at);
+@@ -277,21 +284,21 @@
+ if (wd.waitTime === -1) { if (!firstNo) firstNo = now(); if (++noOrder >= 2 && now() - firstNo >= 2500) break; }
+ if (wd.waitTime === -2 || wd.waitTime === -3) break;
+ }
+-if (cfail) { P("queueFail" + at, cfail); const so = /票|sold|不足/.test(cfail); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + cfail }; }
+-if (gotOrd && !gotId) { P("done", "order found in My Orders (no orderId via wait API); order UNPAID: pay it yourself"); return {}; }
+-if (gotId) { P("orderId", gotId); P("note", "order UNPAID: pay it yourself in 12306 My Orders"); P("done", true); return {}; }
++if (cfail) { P("queueFail" + at, cfail); const so = /票|sold|不足/.test(cfail); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + cfail }; }
++if (gotOrd && !gotId) { await seatInfo(); P("done", "order found in My Orders (no orderId via wait API); order UNPAID: pay it yourself"); return {}; }
++if (gotId) { await seatInfo(); P("orderId", gotId); P("note", "order UNPAID: pay it yourself in 12306 My Orders"); P("done", true); return {}; }
+ let fin = await cst(cm0); const tp = now(); P("pendingWatch", fin ? fin.k : "null");
+ while (fin && fin.k === "pending" && now() - tp < 45000) { await sleep(1000); fin = await cst(cm0) || fin; }
+-if (fin && fin.k === "order") { P("done", "order found in My Orders; order UNPAID: pay it yourself"); return {}; }
+-if (fin && fin.k === "fail") { P("queueFail" + at, fin.m); const so = /票|sold|不足/.test(fin.m); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + fin.m }; }
++if (fin && fin.k === "order") { await seatInfo(); P("done", "order found in My Orders; order UNPAID: pay it yourself"); return {}; }
++if (fin && fin.k === "fail") { P("queueFail" + at, fin.m); const so = /票|sold|不足/.test(fin.m); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + fin.m }; }
+ if (fin && fin.k === "pending") { P("done", "queue STILL PROCESSING after 45 s extra watch; no retry (duplicate risk). CHECK 12306 My Orders NOW"); return {}; }
+ const ex = await newOrder(C.FINAL_CHK_MS);
+ if (ex === false) { let cf2 = null; try { const q = await post("queryOrder/queryMyOrderNoComplete", { _json_att: "" }, { ms: C.FINAL_CHK_MS, tag: "F" + at }); const cc = q.j && q.j.data && q.j.data.orderCacheDTO; if (cc && cc.status === 3) cf2 = (cc.message && cc.message.message) || "queue failed"; } catch (e) {}
+-if (cf2) { P("queueFail" + at, cf2); const so = /票|sold|不足/.test(cf2); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + cf2 }; } }
++if (cf2) { P("queueFail" + at, cf2); const so = /票|sold|不足/.test(cf2); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + cf2 }; } }
+ P("done", (okc ? "confirm accepted, no orderId (waitTime " + lastWt + ")" : "confirm reply NOT a clean success" + (wmsg ? " (" + wmsg + ")" : "")) + "; " + ordTxt(ex) + ". CHECK 12306 My Orders NOW (not resent)");
+ return {};
+ };
+-const bad = [], sameN = {}; let last = "", gateP = null;
++const bad = [], sameN = {}, soldN = {}; let last = "", gateP = null;
+ const gateOk = async () => { if (!gateP) return true; const ex = await gateP; gateP = null; if (ex !== false) { P("done", "after '" + last + "' " + ordTxt(ex) + ": CHECK 12306 My Orders; not retrying"); return false; } return true; };
+ for (let at = 0; at < C.ATTEMPTS; at++) {
+ const pick = await findPick(bad, at);
+@@ -303,13 +310,15 @@
+ if (at + 1 >= C.ATTEMPTS) { P("done", "nothing booked after " + (at + 1) + " attempts: " + last); break; }
+ if (C.PAR_GATE) gateP = newOrder(C.FINAL_CHK_MS); else { const ex = await newOrder(C.FINAL_CHK_MS); if (ex !== false) { P("done", "after '" + last + "' " + ordTxt(ex) + ": CHECK 12306 My Orders; not retrying"); break; } }
+ if (r.same) { sameN[r.same] = (sameN[r.same] || 0) + 1; if (sameN[r.same] > C.SAME_RETRIES) bad.push(r.same); } else if (r.ex) bad.push(r.ex);
++if (r.sold) { soldN[r.sold] = (soldN[r.sold] || 0) + 1; if (soldN[r.sold] > C.SOLD_RETRIES) bad.push(r.sold); }
+ P("retrying", [at + 1, bad, sameN]);
+ }
+ } catch (e) { P("error", String(e)); if (!out.done) P("done", e && e.ord ? e.message : confSent ? "ERROR after confirm sent: CHECK 12306 My Orders (" + e + ")" : "error before confirm: " + e); }
+ finally {
+ if (!out.done) P("done", confSent ? "ended without result AFTER confirm sent: CHECK 12306 My Orders" : "ended, nothing booked");
+ const sp = {}; for (const k in TM) if (TM[k].r - TM[k].s >= 2500) sp[k] = TM[k].r - TM[k].s;
+-P("spikes", sp); clearInterval(lagId); P("lagMaxMs", lagMax); window.__running = false;
++try { const rs = performance.getEntriesByType("resource").filter(e => e.name.indexOf("/otn/") >= 0), pr = {}; rs.forEach(e => { const k = e.nextHopProtocol || "?"; pr[k] = (pr[k] || 0) + 1; }); const qd = rs.map(e => Math.round(e.requestStart - e.startTime)).filter(v => v > 0).sort((a, b) => b - a); P("net", { proto: pr, n: rs.length, queuedTop3Ms: qd.slice(0, 3) }); } catch (e) {}
++P("spikes", sp); clearInterval(lagId); P("lagMaxMs", lagMax); if (TW) { try { TW.terminate(); } catch (e) {} } window.__running = false;
+ }
+ })();
+ "started"
+--- v8/leg4_C396.js	2026-12-08 15:26:15.362560644 +0700
++++ leg4_C396_v9b.js	2026-12-11 15:31:28.416492860 +0700
+@@ -8,10 +8,10 @@
+   DRY: false
+  };/*END*/
+ const C = Object.assign({
+-SEAT: { first: "M", second: "O" }, CHOOSE: { first: "1D1F", second: "1A1B" },
++SEAT: { first: "M", second: "O" }, CHOOSE: { first: "1D1F", second: "1D1F" },
+ POLL_MAX_MS: 90000, POLL_TMO_MS: 6000, POLL_TAIL_AFTER_MS: 45000, POLL_TAIL_STAGGER_MS: 500, PRE_MS: 20000, PRE_STEP_MS: 1300, BLOCK_PAUSE_MS: 3000, BLOCK_MAX: 5, BASE_LATE_TRIES: 6, BASE_LATE_MS: 700, PP_RETRY_MS: 20000, LEAD_MS: 300, WARM_MS: 2500, STAGGER_MS: 150, MAX_INFLIGHT: 4, SLOW_AFTER_MS: 8000, SLOW_STAGGER_MS: 400,
+ WAIT_FIRST_MS: 250, WAIT_MS: 500, WAIT_CALL_MS: 3000, WAIT_MAX_MS: 60000, CACHE_REFRESH_MS: 120000, CACHE_MAX_MS: 240000,
+-MODE: "nopp", PAR_QC: 0, SUB_HEDGE_MS: 0, INIT_HEDGE_MS: 0, QC_BUSY_RETRIES: 2, QC_BUSY_MS: 400, SUB_BUSY_RETRIES: 1, SUB_BUSY_MS: 300, CST_MS: 1500, PAR_GATE: 1, EARLY_C0: 1, HEDGE_MS: 1800, PP_MAX_MS: 8000, QC_MAX_MS: 8000,
++MODE: "nopp", PAR_QC: 1, TICK_WORKER: 1, SOLD_RETRIES: 1, SUB_HEDGE_MS: 0, INIT_HEDGE_MS: 0, QC_BUSY_RETRIES: 2, QC_BUSY_MS: 400, SUB_BUSY_RETRIES: 1, SUB_BUSY_MS: 300, CST_MS: 1500, PAR_GATE: 1, EARLY_C0: 1, HEDGE_MS: 1800, PP_MAX_MS: 8000, QC_MAX_MS: 8000,
+ SOFT_MS: 4000, HARD_MS: 11000, CONF_HARD_MS: 15000, ORDER_CHK_MS: 3000, FINAL_CHK_MS: 8000, INIT_MAX_MS: 12000, INIT_FIRST_MS: 7000, ATTEMPTS: 5, SAME_RETRIES: 2, DRY: true
+ }, TASK);
+ const CK = "API_CONF_" + C.DATE + C.FROM[0] + C.TO[0], prev = +SS.getItem(CK) || 0;
+@@ -23,6 +23,7 @@
+ let lagMax = 0, lagAt = now(); const lagId = setInterval(() => { const n = now(); lagMax = Math.max(lagMax, n - lagAt - 250); lagAt = n; }, 250);
+ const H = { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest" };
+ const U = "https://kyfw.12306.cn/otn/", TM = {}, t0 = now(), lap = k => P("ms_" + k, now() - t0);
++const vlog = []; const visLog = () => { if (vlog.length < 40) vlog.push([now() - t0, document.visibilityState]); P("vis", vlog); }; document.addEventListener("visibilitychange", visLog); visLog();
+ const TOKRE = /globalRepeatSubmitToken\s*=\s*'([^']+)'/;
+ const post = async (p, o, x = {}) => {
+ const k = p.split("/").pop() + (x.tag || ""), m = f => { (TM[k] = TM[k] || {})[f] = now() - t0; out.timing = TM; }; let sig = x.sig, id; m("s");
+@@ -38,7 +39,10 @@
+ return { status: r.status, j, t };
+ } finally { clearTimeout(id); }
+ };
+-const sleep = ms => new Promise(r => setTimeout(r, ms));
++let TW = null; const twMap = new Map(); let twId = 0;
++if (C.TICK_WORKER) { try { const wu = URL.createObjectURL(new Blob(["onmessage=e=>{const d=e.data;setTimeout(()=>postMessage(d.id),d.ms)}"], { type: "text/javascript" })); TW = new Worker(wu); TW.onmessage = e => { const f = twMap.get(e.data); if (f) f(); }; TW.onerror = () => { TW = null; }; P("tickWorker", "on"); } catch (e) { TW = null; P("tickWorker", "off " + String(e).slice(0, 60)); } }
++const tmo = (f, ms) => { let d = 0; const go = () => { if (!d) { d = 1; clearTimeout(a); twMap.delete(id); f(); } }; const id = ++twId, a = setTimeout(go, ms); if (TW) { twMap.set(id, go); try { TW.postMessage({ id, ms }); } catch (e) {} } return () => { d = 1; clearTimeout(a); twMap.delete(id); }; };
++const sleep = ms => new Promise(r => tmo(r, ms));
+ const race = (pr, ms) => new Promise(res => { const id = setTimeout(() => res(null), ms); pr.then(x => { clearTimeout(id); res({ x }); }, e => { clearTimeout(id); res({ e }); }); });
+ const gmtDate = new Date(...C.DATE.split("-").map((v, i) => i == 1 ? v - 1 : +v)).toDateString() + " 00:00:00 GMT+0800 (China Standard Time)";
+ const todayBJ = new Date(now() + 288e5).toISOString().slice(0, 10);
+@@ -120,6 +124,7 @@
+ refresh();
+ let offLo = -Infinity, offHi = Infinity, offMs = 0, samples = 0;
+ const srvNow = () => now() + offMs;
++if (rel) for (const dt of [-60000, -10000, 0, 5000, 15000, 30000]) { const w = rel + dt - srvNow(); if (w > 0) tmo(() => P("cp" + dt, [document.visibilityState, lagMax, Math.round(srvNow() - rel - dt)]), w); }
+ const note = (t1, t2, resp) => {
+ try {
+ const s = Date.parse(resp.headers.get("date")); if (!(s > 0)) return;
+@@ -137,8 +142,8 @@
+ return null;
+ };
+ const findPick = async (ex, at) => {
+-const ST = { ok: 0, abort: 0, http: 0, bad: 0, nodata: 0, lat: [] }; let pick = null, polls = 0, inflight = 0, slow = 1, hardErr = 0, blocked = false, pickAt = 0, qerr = 0, wake = () => {}; const live = new Set();
+-const sleepW = ms => new Promise(r => { const id = setTimeout(r, ms); wake = () => { clearTimeout(id); r(); }; });
++const plog = []; const ST = { ok: 0, abort: 0, http: 0, bad: 0, nodata: 0, lat: [] }; let pick = null, polls = 0, inflight = 0, slow = 1, hardErr = 0, blocked = false, pickAt = 0, qerr = 0, wake = () => {}; const live = new Set();
++const sleepW = ms => new Promise(r => { const cancel = tmo(r, ms); wake = () => { cancel(); r(); }; });
+ const bump = s => { if (!pick) { P("queryErr", [++qerr, s]); slow = Math.min(8, slow * 2); } };
+ const fire = async () => {
+ polls++; inflight++;
+@@ -150,12 +155,12 @@
+ let q; try { q = await resp.json(); } catch (e) { if (!pick) ST.bad++; bump(String(e)); return; }
+ hardErr = 0; slow = Math.max(1, slow / 2);
+ if (pick) return;
+-ST.ok++; ST.lat.push(now() - t1);
++ST.ok++; ST.lat.push(now() - t1); if (plog.length < 90) plog.push([rel ? Math.round(t1 + offMs - rel) : t1 - t0, now() - t1]);
+ if (q && !(q.data && q.data.result)) { ST.nodata++; if (ST.nodata <= 3) P("noData" + at, [q.status, q.c_url || null, String(q.messages || "").slice(0, 60), now() - t0]);
+ if (q.status === false && typeof q.c_url === "string" && /^leftTicket\/query[A-Za-z]*$/.test(q.c_url) && q.c_url !== QPATH) { P("cUrl", [QPATH, q.c_url]); QPATH = q.c_url; } }
+ const f = scan(q || {}, ex);
+ if (f) { pick = f; pickAt = rel ? srvNow() - rel : 0; try { P("pickHdr" + at, [now() - t1, resp.headers.get("date"), resp.headers.get("age"), Math.round(offMs), offHi - offLo]); } catch (e) {} for (const a of live) a.abort(); wake(); }
+-} catch (e) { if (!pick) { if (e && e.name === "AbortError") ST.abort++; P("queryErr", [++qerr, String(e)]); } }
++} catch (e) { if (!pick) { if (e && e.name === "AbortError") { ST.abort++; if (plog.length < 90) plog.push([rel ? Math.round(t1 + offMs - rel) : t1 - t0, "abort"]); } P("queryErr", [++qerr, String(e)]); } }
+ finally { clearTimeout(tm); live.delete(ac); inflight--; }
+ };
+ if (!at && rel && rel - now() > -2000) {
+@@ -178,9 +183,11 @@
+ }
+ for (const a of live) a.abort();
+ const sl2 = ST.lat.slice().sort((a, b) => a - b); P("pollStats" + at, { polls, ok: ST.ok, abort: ST.abort, http: ST.http, bad: ST.bad, nodata: ST.nodata, latMin: sl2[0], latMed: sl2[sl2.length >> 1], latMax: sl2[sl2.length - 1], tmo: C.POLL_TMO_MS });
+-lap("pick" + at); P("pick" + at, pick ? [pick.f[3], pick.c, pick.f[31], pick.f[30], polls, rel ? Math.round(pickAt) : null, samples] : { none: 1, polls, blocked });
++P("pollLog" + at, plog); lap("pick" + at); P("pick" + at, pick ? [pick.f[3], pick.c, pick.f[31], pick.f[30], polls, rel ? Math.round(pickAt) : null, samples] : { none: 1, polls, blocked });
+ return pick;
+ };
++const seatInfo = async () => { try { const q = await post("queryOrder/queryMyOrderNoComplete", { _json_att: "" }, { ms: 4000, tag: "S" }); const l = (q.j && q.j.data && q.j.data.orderDBList) || [];
++P("seatInfo", l.map(o => ({ train: o.train_code_page || o.station_train_code || null, deadline: o.pay_limit_time || null, tickets: (o.tickets || []).map(t => [t.coach_name, t.seat_name, t.seat_type_name].filter(Boolean).join(" ")), keys: (o.tickets && o.tickets[0]) ? Object.keys(o.tickets[0]).slice(0, 40) : null }))); } catch (e) {} };
+ const book = async (pick, at) => {
+ const sc = C.SEAT[pick.c], key = pick.f[3] + pick.c;
+ const bail = (why, m, k, same) => { m = typeof m === "string" ? m : JSON.stringify(m || ""); k = k === undefined ? cls(m) : k; P("fail" + at, why + " " + m); return { retry: k < 2, ex: k || same ? null : key, same: same && k < 2 ? key : null, why: why + " " + m }; };
+@@ -238,10 +245,10 @@
+ P("checkOrderInfo" + at, [d.submitStatus, d.errMsg, d.canChooseSeats, d.ifShowPassCode]);
+ if (!d.submitStatus) { const cm1 = d.errMsg || (chk.j && chk.j.messages) || (chk.j ? "" : chk.t.slice(0, 80)); return bail("checkOrderInfo refused (sold out?)", cm1, undefined, !chk.j || !cm1 || /token|重复提交|重新|登录/i.test(JSON.stringify(cm1))); }
+ if (!C.DRY && !c0P) c0P = baseP.then(() => cst(""));
+-let cnt = await (cntP || qcCall());
++const parUsed = !!cntP; let cnt = await (cntP || qcCall());
+ // getQueueCount is a read-only query (creates no order): on a transient busy reply or no reply, wait and ask again on the same token.
+ // With PAR_QC the first call may have raced checkOrderInfo; this retry runs after checkOrderInfo has returned (serialised).
+-for (let qa = 0; qa < C.QC_BUSY_RETRIES && (!cnt || (cnt.j && !cnt.j.status && cls(JSON.stringify(cnt.j.messages || "")) === 1)); qa++) {
++for (let qa = 0; qa < C.QC_BUSY_RETRIES + (parUsed ? 1 : 0) && (!cnt || (cnt.j && !cnt.j.status && (cls(JSON.stringify(cnt.j.messages || "")) === 1 || (parUsed && !qa)))); qa++) {
+ P("qcRetry" + at + "_" + qa, [cnt ? cnt.j.messages : "no reply", now() - t0]); await sleep(C.QC_BUSY_MS); cnt = await qcCall();
+ }
+ lap("getQueueCount" + at);
+@@ -277,21 +284,21 @@
+ if (wd.waitTime === -1) { if (!firstNo) firstNo = now(); if (++noOrder >= 2 && now() - firstNo >= 2500) break; }
+ if (wd.waitTime === -2 || wd.waitTime === -3) break;
+ }
+-if (cfail) { P("queueFail" + at, cfail); const so = /票|sold|不足/.test(cfail); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + cfail }; }
+-if (gotOrd && !gotId) { P("done", "order found in My Orders (no orderId via wait API); order UNPAID: pay it yourself"); return {}; }
+-if (gotId) { P("orderId", gotId); P("note", "order UNPAID: pay it yourself in 12306 My Orders"); P("done", true); return {}; }
++if (cfail) { P("queueFail" + at, cfail); const so = /票|sold|不足/.test(cfail); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + cfail }; }
++if (gotOrd && !gotId) { await seatInfo(); P("done", "order found in My Orders (no orderId via wait API); order UNPAID: pay it yourself"); return {}; }
++if (gotId) { await seatInfo(); P("orderId", gotId); P("note", "order UNPAID: pay it yourself in 12306 My Orders"); P("done", true); return {}; }
+ let fin = await cst(cm0); const tp = now(); P("pendingWatch", fin ? fin.k : "null");
+ while (fin && fin.k === "pending" && now() - tp < 45000) { await sleep(1000); fin = await cst(cm0) || fin; }
+-if (fin && fin.k === "order") { P("done", "order found in My Orders; order UNPAID: pay it yourself"); return {}; }
+-if (fin && fin.k === "fail") { P("queueFail" + at, fin.m); const so = /票|sold|不足/.test(fin.m); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + fin.m }; }
++if (fin && fin.k === "order") { await seatInfo(); P("done", "order found in My Orders; order UNPAID: pay it yourself"); return {}; }
++if (fin && fin.k === "fail") { P("queueFail" + at, fin.m); const so = /票|sold|不足/.test(fin.m); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + fin.m }; }
+ if (fin && fin.k === "pending") { P("done", "queue STILL PROCESSING after 45 s extra watch; no retry (duplicate risk). CHECK 12306 My Orders NOW"); return {}; }
+ const ex = await newOrder(C.FINAL_CHK_MS);
+ if (ex === false) { let cf2 = null; try { const q = await post("queryOrder/queryMyOrderNoComplete", { _json_att: "" }, { ms: C.FINAL_CHK_MS, tag: "F" + at }); const cc = q.j && q.j.data && q.j.data.orderCacheDTO; if (cc && cc.status === 3) cf2 = (cc.message && cc.message.message) || "queue failed"; } catch (e) {}
+-if (cf2) { P("queueFail" + at, cf2); const so = /票|sold|不足/.test(cf2); return { retry: true, ex: so ? key : null, same: so ? null : key, why: "queue failed after confirm: " + cf2 }; } }
++if (cf2) { P("queueFail" + at, cf2); const so = /票|sold|不足/.test(cf2); return { retry: true, ex: so && !C.SOLD_RETRIES ? key : null, same: so ? null : key, sold: so && C.SOLD_RETRIES ? key : null, why: "queue failed after confirm: " + cf2 }; } }
+ P("done", (okc ? "confirm accepted, no orderId (waitTime " + lastWt + ")" : "confirm reply NOT a clean success" + (wmsg ? " (" + wmsg + ")" : "")) + "; " + ordTxt(ex) + ". CHECK 12306 My Orders NOW (not resent)");
+ return {};
+ };
+-const bad = [], sameN = {}; let last = "", gateP = null;
++const bad = [], sameN = {}, soldN = {}; let last = "", gateP = null;
+ const gateOk = async () => { if (!gateP) return true; const ex = await gateP; gateP = null; if (ex !== false) { P("done", "after '" + last + "' " + ordTxt(ex) + ": CHECK 12306 My Orders; not retrying"); return false; } return true; };
+ for (let at = 0; at < C.ATTEMPTS; at++) {
+ const pick = await findPick(bad, at);
+@@ -303,13 +310,15 @@
+ if (at + 1 >= C.ATTEMPTS) { P("done", "nothing booked after " + (at + 1) + " attempts: " + last); break; }
+ if (C.PAR_GATE) gateP = newOrder(C.FINAL_CHK_MS); else { const ex = await newOrder(C.FINAL_CHK_MS); if (ex !== false) { P("done", "after '" + last + "' " + ordTxt(ex) + ": CHECK 12306 My Orders; not retrying"); break; } }
+ if (r.same) { sameN[r.same] = (sameN[r.same] || 0) + 1; if (sameN[r.same] > C.SAME_RETRIES) bad.push(r.same); } else if (r.ex) bad.push(r.ex);
++if (r.sold) { soldN[r.sold] = (soldN[r.sold] || 0) + 1; if (soldN[r.sold] > C.SOLD_RETRIES) bad.push(r.sold); }
+ P("retrying", [at + 1, bad, sameN]);
+ }
+ } catch (e) { P("error", String(e)); if (!out.done) P("done", e && e.ord ? e.message : confSent ? "ERROR after confirm sent: CHECK 12306 My Orders (" + e + ")" : "error before confirm: " + e); }
+ finally {
+ if (!out.done) P("done", confSent ? "ended without result AFTER confirm sent: CHECK 12306 My Orders" : "ended, nothing booked");
+ const sp = {}; for (const k in TM) if (TM[k].r - TM[k].s >= 2500) sp[k] = TM[k].r - TM[k].s;
+-P("spikes", sp); clearInterval(lagId); P("lagMaxMs", lagMax); window.__running = false;
++try { const rs = performance.getEntriesByType("resource").filter(e => e.name.indexOf("/otn/") >= 0), pr = {}; rs.forEach(e => { const k = e.nextHopProtocol || "?"; pr[k] = (pr[k] || 0) + 1; }); const qd = rs.map(e => Math.round(e.requestStart - e.startTime)).filter(v => v > 0).sort((a, b) => b - a); P("net", { proto: pr, n: rs.length, queuedTop3Ms: qd.slice(0, 3) }); } catch (e) {}
++P("spikes", sp); clearInterval(lagId); P("lagMaxMs", lagMax); if (TW) { try { TW.terminate(); } catch (e) {} } window.__running = false;
+ }
+ })();
+ "started"

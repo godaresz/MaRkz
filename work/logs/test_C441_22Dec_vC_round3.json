@@ -1,0 +1,12 @@
+{"test":"C441 LHM->EUM travel 2026-12-22, vC (vB + c0Pre EARLY_C0=1 + wait/queue-fail patches), real, release 15:15 Thai (08:15Z), armed 15:08 Thai in-session",
+"result":"ORDER CREATED (unpaid) on 1st attempt: C441 first class, coach 09, seats 04A+04C (requested A+C), 111.0 CNY each, total 222.0 CNY. orderId received 15:15:48 Thai (about 45 s after pick). Pay limit about 20 min after = about 15:35:48 Thai (Beijing 16:35:48), not read directly. Not paid, not cancelled.",
+"pick":{"train":"C441","class":"first","seats_left_text":"有","pickHdr0":{"detect_delay_ms":4733,"server_date":"Tue, 08 Dec 2026 08:15:02 GMT"},"ms_pick0":394152},
+"steps_ms":{"submitOrderRequest":[394154,394966],"initDc":[394966,396260],"checkOrderInfo(early sent 396216, validated by server)":[396214,396907],"getQueueCount":[396909,398342],"preConfirm_lap":398342,"confirmSingleForQueue":[398343,399091],"queryOrderWaitTime":"8 logged calls all -100 (processing) from 400000 to 405663","orderId":439584},
+"derived_s":{"release_to_pick":2.2,"pick_to_getQueueCount":4.19,"getQueueCount_to_preConfirm":0.0,"confirm_call":0.75,"confirm_to_orderId":40.5,"pick_to_orderId":45.4,"release_to_orderId":48},
+"getQueueCount0":{"count":"0","op_2":"false"},
+"pollStats0":{"polls":26,"ok":18,"abort":5,"http":0,"bad":0,"nodata":0,"latMin":332,"latMed":1077,"latMax":4733,"tmo":6000},
+"rate_limit_or_captcha":"none (http 0, bad 0)",
+"spikes":{"getPassengerDTOspp0H":5029},"lagMaxMs":754,"tab_visible":true,"keepalive":{"checks":58,"bad":4,"note":"bad rose from 1 to 4 during DRY runs and this run"},
+"c0Pre_effect":"preConfirm lap equals getQueueCount lap (0.0 s gap) vs 1.85 s gap in C88 vB: c0Pre works",
+"vC_queue_patches":"not exercised (no queue failure, no wait-API timeouts)",
+"compare":{"C86_vB":"release->seats 0.7 s, pick->getQC 4.2 s, confirm->orderId 20.5 s, order on 2nd train C454","C88_vB":"release->seats about 2 s, pick->getQC 2.8 s, confirm->queue fail (not enough tickets), no order","C441_vC":"release->pick 2.2 s, pick->getQC 4.2 s, gap 0.0 s, confirm->orderId 40.5 s, order first try"}}

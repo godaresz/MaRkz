@@ -23,8 +23,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Collect site files only (work/ is not served)
+        run: |
+          mkdir _site
+          cp index.html yunnan.css yunnan.js _site/
+          cp -r dash _site/dash
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

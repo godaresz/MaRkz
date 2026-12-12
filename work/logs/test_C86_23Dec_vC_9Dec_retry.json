@@ -1,0 +1,10 @@
+{
+  "run": "C86 KMM->LHM travel 2026-12-23, first class only, vC retry (RELEASE_Z forced to past), started about 14:22 Thai 9 Dec",
+  "order_source": "none. No order. Script found no first class ticket.",
+  "precheck": {"orderDBList": 0, "orderCacheDTO_status": 3, "checkUser": true, "running": false},
+  "pollStats0": {"polls": 197, "ok": 193, "abort": 2, "http": 0, "bad": 0, "nodata": 0, "latMinMs": 318, "latMedMs": 364, "latMaxMs": 5899},
+  "pick0": {"none": 1, "polls": 197, "blocked": false},
+  "done": "no ticket found",
+  "queryErr": [4, "AbortError: signal is aborted without reason"],
+  "note": "App order from 13:30 round expired unpaid at 13:50:14; script retry did not see any first class seat"
+}

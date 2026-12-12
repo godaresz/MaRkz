@@ -1,0 +1,7 @@
+{"test":"C88 EUM->LHM 21Dec v9, release 07:00Z 7Dec","done":"confirm accepted, no orderId (waitTime -100); an order EXISTS (false positive: later queryMyOrderNoComplete showed orderCacheDTO status 3 waitTime -2 msg 没有足够的票!, orderDBList empty)",
+"pick0":["C88","first","2","14",15,701,9],"baselineOrders":[],"prefetch":2,"earlyCheck":"sent 176875","earlyResult":"validated by server",
+"checkOrderInfo0":[true,null,"Y",null],"getQueueCount0":["","0","false"],"sending0":"confirmSingleForQueue choose=1A2C",
+"ms":{"pick0":175452,"getQueueCount0":178459,"confirm0":179155},"confirm0":[true,[],{"isAsync":"1","submitStatus":true}],
+"waits":[[180821,-100],[181447,-100],[185856,-100]],"spikes":{},"queryErr":[3,"AbortError"],
+"timing":{"submitOrderRequest":[175454,176099],"initDc":[176099,176896],"checkOrderInfo":[176871,177513],"getQueueCount":[177514,178459],"confirmSingleForQueue":[178461,179154],"queryOrderWaitTime_last":[198344,199289]},
+"keepalive_at_14_06":{"n":75,"bad":2}}

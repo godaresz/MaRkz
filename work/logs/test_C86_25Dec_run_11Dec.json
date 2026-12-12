@@ -1,0 +1,142 @@
+{
+ "test": "C86 KMM-LHM 25 Dec 2026, run 11 Dec 2026 release 13:30 Thai (06:30:00Z)",
+ "trains": [
+  "C86",
+  "C454"
+ ],
+ "class_order": [
+  "first"
+ ],
+ "result": "FAILED, no order created (no unpaid order after run)",
+ "unpaid_orders_after": 0,
+ "log": {
+  "mode": "nopp vB parQC=0 subHedge=0 initHedge=0 qcBusyRetries=2",
+  "timing": {
+   "queryMyOrderNoCompleteO1": {
+    "s": 1,
+    "h": 2016,
+    "r": 2017
+   },
+   "getPassengerDTOspp0": {
+    "s": 1342095,
+    "h": 1342863,
+    "r": 1342870
+   },
+   "getPassengerDTOspp0H": {
+    "s": 1805,
+    "h": 7365,
+    "r": 7385
+   },
+   "submitOrderRequest": {
+    "s": 1465048,
+    "h": 1465939,
+    "r": 1465940
+   },
+   "initDc": {
+    "s": 1465941,
+    "h": 1467491,
+    "tok": 1467500,
+    "r": 1467541
+   },
+   "checkOrderInfo": {
+    "s": 1467501,
+    "h": 1468279,
+    "r": 1468280
+   },
+   "queryMyOrderNoCompleteC": {
+    "s": 1467548
+   },
+   "getQueueCountqc": {
+    "s": 1468281,
+    "h": 1469153,
+    "r": 1469154
+   },
+   "queryMyOrderNoCompleteO2": {
+    "s": 1469159,
+    "h": 1476785,
+    "r": 1476786
+   }
+  },
+  "baselineOrders": [],
+  "queryErr": [
+   2,
+   "AbortError: signal is aborted without reason"
+  ],
+  "prefetch": 2,
+  "pickHdr0": [
+   2942,
+   "Fri, 11 Dec 2026 06:30:23 GMT",
+   null,
+   1925,
+   1000
+  ],
+  "pollStats0": {
+   "polls": 7,
+   "ok": 5,
+   "abort": 2,
+   "http": 0,
+   "bad": 0,
+   "nodata": 0,
+   "latMin": 2940,
+   "latMed": 4613,
+   "latMax": 5928,
+   "tmo": 6000
+  },
+  "ms_pick0": 1465037,
+  "pick0": [
+   "C454",
+   "first",
+   "6",
+   "有",
+   7,
+   24983,
+   5
+  ],
+  "earlyCheck": "sent 1467507",
+  "earlyResult": "validated by server",
+  "checkOrderInfo0": [
+   true,
+   null,
+   "Y",
+   null
+  ],
+  "ms_getQueueCount0": 1469154,
+  "getQueueCount0": [
+   "",
+   "2",
+   "true"
+  ],
+  "fail0": "queue longer than seats left ",
+  "retrying": [
+   1,
+   [
+    "C454first"
+   ],
+   {}
+  ],
+  "pollStats1": {
+   "polls": 8,
+   "ok": 8,
+   "abort": 0,
+   "http": 0,
+   "bad": 0,
+   "nodata": 0,
+   "latMin": 334,
+   "latMed": 447,
+   "latMax": 2334,
+   "tmo": 6000
+  },
+  "ms_pick1": 1582096,
+  "pick1": {
+   "none": 1,
+   "polls": 8,
+   "blocked": false
+  },
+  "done": "retry found no other candidate; earlier failure: queue longer than seats left ",
+  "spikes": {
+   "getPassengerDTOspp0H": 5580,
+   "queryMyOrderNoCompleteO2": 7627
+  },
+  "lagMaxMs": 59764
+ }
+}
